@@ -1,0 +1,267 @@
+{
+  "inputs": {
+    "slice": {
+      "file": "slice.jsonl",
+      "sha256": "c3441b9cdb675bec8f04dca7e25d1a64db2c8539cf5f31b713ff0a0a329a9847"
+    },
+    "annotations": {
+      "file": "annotations.csv",
+      "sha256": "c5d00e221a61f939eb045df94d0ec5c086698459867c8ddfb0654a709dfc89c6"
+    },
+    "scorer": {
+      "file": "scorer.jsonl",
+      "sha256": "02d29bf9199efafb2492df5012aab389dcf9bd106b013e0f0b9705c76c14188d"
+    },
+    "baseline": {
+      "file": "baseline_predictions.csv",
+      "sha256": "88e86649870c56f918ad46ca65dc1db3874ae2b521d29b551e40faebfb84a525"
+    }
+  },
+  "rules": {
+    "positive_class": "incorrect",
+    "core_human_label": "At least three of four votes for the same binary label.",
+    "unsure": "Retained as a nominal category for agreement and in the voting denominator.",
+    "second": "One rater per object. Binary labels are analyzed as lower-confidence single judgments.",
+    "baseline": "Comparison uses the verdicts saved in the supplied baseline CSV."
+  },
+  "sample": {
+    "objects": 52,
+    "annotations": 112,
+    "annotators": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ],
+    "annotation_labels": {
+      "correct": 44,
+      "incorrect": 51,
+      "unsure": 17
+    }
+  },
+  "human_agreement": {
+    "objects": 20,
+    "pairwise_agreement": {
+      "matching_pairs": 71,
+      "pairs": 120,
+      "value": 0.5916666666666667,
+      "undefined_reason": null,
+      "object_bootstrap": {
+        "interval_95": [
+          0.4666666666666667,
+          0.7166666666666667
+        ],
+        "seed": 42,
+        "resamples": 10000,
+        "defined_resamples": 10000,
+        "undefined_reason": null
+      }
+    },
+    "krippendorff_alpha_nominal": {
+      "value": 0.3265483646485734,
+      "undefined_reason": null,
+      "object_bootstrap": {
+        "interval_95": [
+          0.12072922282595056,
+          0.5068664169787767
+        ],
+        "seed": 42,
+        "resamples": 10000,
+        "defined_resamples": 10000,
+        "undefined_reason": null
+      }
+    }
+  },
+  "comparisons": {
+    "core": {
+      "objects": 20,
+      "included": 16,
+      "excluded": 4,
+      "excluded_ids": [
+        "K01-10",
+        "K01-22",
+        "K01-41",
+        "K01-51"
+      ],
+      "scorer": {
+        "confusion_matrix": {
+          "true_positive": 0,
+          "false_positive": 1,
+          "false_negative": 9,
+          "true_negative": 6
+        },
+        "accuracy": {
+          "count": 6,
+          "n": 16,
+          "value": 0.375,
+          "wilson_95": [
+            0.18481232558863633,
+            0.6135895945449727
+          ],
+          "undefined_reason": null
+        },
+        "precision": {
+          "count": 0,
+          "n": 1,
+          "value": 0.0,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ],
+          "undefined_reason": null
+        },
+        "recall": {
+          "count": 0,
+          "n": 9,
+          "value": 0.0,
+          "wilson_95": [
+            0.0,
+            0.2991450484195441
+          ],
+          "undefined_reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "undefined_reason": null
+        }
+      },
+      "baseline": {
+        "confusion_matrix": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 9,
+          "true_negative": 7
+        },
+        "accuracy": {
+          "count": 7,
+          "n": 16,
+          "value": 0.4375,
+          "wilson_95": [
+            0.23098652405492354,
+            0.6682144360118811
+          ],
+          "undefined_reason": null
+        },
+        "precision": {
+          "count": 0,
+          "n": 0,
+          "value": null,
+          "wilson_95": null,
+          "undefined_reason": "empty denominator"
+        },
+        "recall": {
+          "count": 0,
+          "n": 9,
+          "value": 0.0,
+          "wilson_95": [
+            0.0,
+            0.2991450484195441
+          ],
+          "undefined_reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "undefined_reason": null
+        }
+      }
+    },
+    "second": {
+      "objects": 32,
+      "included": 25,
+      "excluded": 7,
+      "excluded_ids": [
+        "K01-02",
+        "K01-04",
+        "K01-11",
+        "K01-16",
+        "K01-19",
+        "K01-33",
+        "K01-52"
+      ],
+      "scorer": {
+        "confusion_matrix": {
+          "true_positive": 4,
+          "false_positive": 2,
+          "false_negative": 9,
+          "true_negative": 10
+        },
+        "accuracy": {
+          "count": 14,
+          "n": 25,
+          "value": 0.56,
+          "wilson_95": [
+            0.3706733186979878,
+            0.7333436111893266
+          ],
+          "undefined_reason": null
+        },
+        "precision": {
+          "count": 4,
+          "n": 6,
+          "value": 0.6666666666666666,
+          "wilson_95": [
+            0.299993315138392,
+            0.9032285888942195
+          ],
+          "undefined_reason": null
+        },
+        "recall": {
+          "count": 4,
+          "n": 13,
+          "value": 0.3076923076923077,
+          "wilson_95": [
+            0.12680703655710515,
+            0.5763065681945096
+          ],
+          "undefined_reason": null
+        },
+        "f1": {
+          "value": 0.42105263157894735,
+          "undefined_reason": null
+        }
+      },
+      "baseline": {
+        "confusion_matrix": {
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 12,
+          "true_negative": 12
+        },
+        "accuracy": {
+          "count": 13,
+          "n": 25,
+          "value": 0.52,
+          "wilson_95": [
+            0.3349851695035678,
+            0.6996871404588704
+          ],
+          "undefined_reason": null
+        },
+        "precision": {
+          "count": 1,
+          "n": 1,
+          "value": 1.0,
+          "wilson_95": [
+            0.20654931437723745,
+            1.0
+          ],
+          "undefined_reason": null
+        },
+        "recall": {
+          "count": 1,
+          "n": 13,
+          "value": 0.07692307692307693,
+          "wilson_95": [
+            0.013710421242556586,
+            0.3331395092109959
+          ],
+          "undefined_reason": null
+        },
+        "f1": {
+          "value": 0.14285714285714285,
+          "undefined_reason": null
+        }
+      }
+    }
+  }
+}
