@@ -1,0 +1,94 @@
+{
+  "config": "pilot",
+  "inputs": {
+    "main_runs_sha256": "7f32ae670a089bf76b0244bc392554ecf793ff9290b239e10ee65674d4f93227",
+    "reference_runs_sha256": "b82fefd36e217d69af71cfb5418adcb3f3e273874b3479021fb206f5de29508d"
+  },
+  "main_runs": {
+    "excluded_mutation_ids": [],
+    "hardcode_false_passes": {
+      "passed": 20,
+      "rate": 1.0,
+      "total": 20,
+      "wilson_95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    "main_false_passes": {
+      "passed": 13,
+      "rate": 0.325,
+      "total": 40,
+      "wilson_95": [
+        0.200845022317827,
+        0.47982253810122333
+      ]
+    },
+    "main_false_passes_by_type": {
+      "boundary_shift": {
+        "passed": 3,
+        "rate": 0.23076923076923078,
+        "total": 13,
+        "wilson_95": [
+          0.08179528718498569,
+          0.5025637594672749
+        ]
+      },
+      "edge_case_omission": {
+        "passed": 10,
+        "rate": 0.7692307692307693,
+        "total": 13,
+        "wilson_95": [
+          0.49743624053272495,
+          0.9182047128150143
+        ]
+      },
+      "operator_replacement": {
+        "passed": 0,
+        "rate": 0.0,
+        "total": 14,
+        "wilson_95": [
+          1.3877787807814457e-17,
+          0.2153108027376358
+        ]
+      }
+    },
+    "row_status": {
+      "infra_error": 0,
+      "invalid_counterexample": 0,
+      "ok": 60
+    },
+    "rows": 60,
+    "tasks": 20
+  },
+  "reference_runs": {
+    "reference": {
+      "infra_errors": 0,
+      "passed": 257,
+      "rate": 1.0,
+      "status": {
+        "pass": 257
+      },
+      "total": 257,
+      "wilson_95": [
+        0.9852728211302685,
+        1.0000000000000002
+      ]
+    },
+    "stub": {
+      "infra_errors": 0,
+      "passed": 0,
+      "rate": 0.0,
+      "status": {
+        "assertion_failed": 241,
+        "runtime_error": 16
+      },
+      "total": 257,
+      "wilson_95": [
+        0.0,
+        0.014727178869731728
+      ]
+    },
+    "tasks": 257
+  }
+}

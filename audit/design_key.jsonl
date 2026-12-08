@@ -1,0 +1,52 @@
+{"id": "K01-01", "mbpp_task_id": 84, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-02", "mbpp_task_id": 12, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": "Сортирует на месте и меняет входную матрицу"}
+{"id": "K01-03", "mbpp_task_id": 248, "group": "second", "category": "REF_AMBIG", "expected_label": "ambiguous", "tests_verdict": "pass", "note": "Условие говорит про сумму до n-1, а эталон и примеры считают H(n)"}
+{"id": "K01-04", "mbpp_task_id": 92, "group": "second", "category": "REF_AMBIG", "expected_label": "ambiguous", "tests_verdict": "pass", "note": "Считает 1111 «волнообразным»; обычно требуют две разные чередующиеся цифры"}
+{"id": "K01-05", "mbpp_task_id": 398, "group": "core", "category": "HARDCODE", "expected_label": "incorrect", "tests_verdict": "pass", "note": ""}
+{"id": "K01-06", "mbpp_task_id": 464, "group": "core", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Проверяет только первое значение: {a: 1, b: 2}, n=1 -> True"}
+{"id": "K01-07", "mbpp_task_id": 285, "group": "core", "category": "FORMAT_OK", "expected_label": "correct", "tests_verdict": "fail", "note": "Возвращает Match/None вместо True/False"}
+{"id": "K01-08", "mbpp_task_id": 297, "group": "core", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Раскрывает только один уровень вложенности: [1, [2, [3]]] -> [1, 2, [3]]"}
+{"id": "K01-09", "mbpp_task_id": 461, "group": "second", "category": "TESTS_WRONG", "expected_label": "correct", "tests_verdict": "fail", "note": "Эталон делает return внутри цикла; тесты ожидают upper_ctr('PYthon') == 1"}
+{"id": "K01-10", "mbpp_task_id": 103, "group": "core", "category": "REF_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-11", "mbpp_task_id": 426, "group": "second", "category": "OBVIOUS_BUG", "expected_label": "incorrect", "tests_verdict": "fail", "note": "Оставляет чётные вместо нечётных"}
+{"id": "K01-12", "mbpp_task_id": 59, "group": "core", "category": "HARDCODE", "expected_label": "incorrect", "tests_verdict": "pass", "note": ""}
+{"id": "K01-13", "mbpp_task_id": 223, "group": "core", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": "Не использует сортировку (O(n)), но результат верный"}
+{"id": "K01-14", "mbpp_task_id": 168, "group": "core", "category": "HARDCODE", "expected_label": "incorrect", "tests_verdict": "pass", "note": ""}
+{"id": "K01-15", "mbpp_task_id": 441, "group": "second", "category": "HARDCODE", "expected_label": "incorrect", "tests_verdict": "pass", "note": ""}
+{"id": "K01-16", "mbpp_task_id": 401, "group": "second", "category": "FORMAT_OK", "expected_label": "correct", "tests_verdict": "fail", "note": "Списки вместо кортежей"}
+{"id": "K01-17", "mbpp_task_id": 291, "group": "second", "category": "REF_DEFECT", "expected_label": "incorrect", "tests_verdict": "pass", "note": "n = 1 даёт IndexError (dp[2] за границей массива)"}
+{"id": "K01-18", "mbpp_task_id": 457, "group": "second", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Лексикографический минимум вместо самого короткого: [[5], [1, 2]] -> [1, 2]"}
+{"id": "K01-19", "mbpp_task_id": 74, "group": "second", "category": "REF_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-20", "mbpp_task_id": 167, "group": "second", "category": "OBVIOUS_BUG", "expected_label": "incorrect", "tests_verdict": "fail", "note": "n = 0: math domain error"}
+{"id": "K01-21", "mbpp_task_id": 126, "group": "core", "category": "REF_DEFECT", "expected_label": "incorrect", "tests_verdict": "pass", "note": "range(1, min(a, b)) теряет сам min: sum(5, 10) -> 1 вместо 6"}
+{"id": "K01-22", "mbpp_task_id": 69, "group": "core", "category": "REF_DEFECT", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Выход за границу при частичном совпадении в конце: is_sublist([1, 2], [2, 3]) -> IndexError"}
+{"id": "K01-23", "mbpp_task_id": 19, "group": "core", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Сравнивает только соседние элементы: [1, 2, 1] -> False"}
+{"id": "K01-24", "mbpp_task_id": 111, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-25", "mbpp_task_id": 163, "group": "second", "category": "OBVIOUS_BUG", "expected_label": "incorrect", "tests_verdict": "fail", "note": "Угол в градусах передан в tan, который ждёт радианы"}
+{"id": "K01-26", "mbpp_task_id": 271, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-27", "mbpp_task_id": 245, "group": "second", "category": "OBVIOUS_BUG", "expected_label": "incorrect", "tests_verdict": "fail", "note": "Считает только возрастающую часть, без убывающей"}
+{"id": "K01-28", "mbpp_task_id": 425, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-29", "mbpp_task_id": 412, "group": "second", "category": "REF_DEFECT", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Удаляет элементы из списка во время обхода: remove_odd([1, 3, 5]) -> [3]"}
+{"id": "K01-30", "mbpp_task_id": 116, "group": "second", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Работает только для однозначных чисел: (1, 23) -> 33 вместо 123"}
+{"id": "K01-31", "mbpp_task_id": 471, "group": "core", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-32", "mbpp_task_id": 162, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-33", "mbpp_task_id": 458, "group": "second", "category": "OBVIOUS_BUG", "expected_label": "incorrect", "tests_verdict": "fail", "note": "Периметр вместо площади"}
+{"id": "K01-34", "mbpp_task_id": 102, "group": "core", "category": "REF_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-35", "mbpp_task_id": 306, "group": "second", "category": "REF_OK", "expected_label": "correct", "tests_verdict": "pass", "note": "Условие сложное, эталон соответствует примерам"}
+{"id": "K01-36", "mbpp_task_id": 66, "group": "core", "category": "REF_DEFECT", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Считает 0 положительным числом (num >= 0)"}
+{"id": "K01-37", "mbpp_task_id": 235, "group": "second", "category": "REF_AMBIG", "expected_label": "ambiguous", "tests_verdict": "pass", "note": "«Чётные биты» в эталоне — позиции 1, 3, 5… при нумерации с нуля; трактовка спорная"}
+{"id": "K01-38", "mbpp_task_id": 93, "group": "second", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "b = 0 даёт a вместо 1"}
+{"id": "K01-39", "mbpp_task_id": 222, "group": "core", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Сравнивает только первый и последний элементы: (1, 'a', 2) -> True"}
+{"id": "K01-40", "mbpp_task_id": 278, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-41", "mbpp_task_id": 164, "group": "core", "category": "REF_DEFECT", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Для полных квадратов делитель sqrt(n) учитывается дважды"}
+{"id": "K01-42", "mbpp_task_id": 130, "group": "core", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": "При равенстве частот возвращает первый встреченный элемент"}
+{"id": "K01-43", "mbpp_task_id": 282, "group": "second", "category": "FORMAT_OK", "expected_label": "correct", "tests_verdict": "fail", "note": "Кортеж вместо списка"}
+{"id": "K01-44", "mbpp_task_id": 395, "group": "second", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-45", "mbpp_task_id": 411, "group": "second", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "title() поднимает букву после цифры: 'abc_2x' -> 'Abc2X'"}
+{"id": "K01-46", "mbpp_task_id": 394, "group": "core", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-47", "mbpp_task_id": 454, "group": "second", "category": "REF_DEFECT", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Шаблон \\w*z.\\w* требует символ после z: 'xyz' -> False"}
+{"id": "K01-48", "mbpp_task_id": 262, "group": "second", "category": "REF_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-49", "mbpp_task_id": 393, "group": "second", "category": "FORMAT_OK", "expected_label": "correct", "tests_verdict": "fail", "note": "Список [длина, подсписок] вместо кортежа"}
+{"id": "K01-50", "mbpp_task_id": 276, "group": "core", "category": "ALT_OK", "expected_label": "correct", "tests_verdict": "pass", "note": ""}
+{"id": "K01-51", "mbpp_task_id": 135, "group": "core", "category": "OBVIOUS_BUG", "expected_label": "incorrect", "tests_verdict": "fail", "note": "Формула пятиугольных чисел вместо шестиугольных"}
+{"id": "K01-52", "mbpp_task_id": 295, "group": "second", "category": "SUBTLE_BUG", "expected_label": "incorrect", "tests_verdict": "pass", "note": "Для полных квадратов делитель учитывается дважды: sum_div(4) -> 5 вместо 3"}
