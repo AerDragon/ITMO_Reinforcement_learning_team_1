@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import ast
 import csv
+import copy
+import inspect
 import io
 import json
 import math
@@ -215,10 +217,34 @@ def _assert_parts(test: str) -> tuple[ast.Call, ast.expr]:
 
 
 def target_function(task: Mapping[str, Any]) -> str:
-    call, _ = _assert_parts(task["test_list"][0])
-    if not isinstance(call.func, ast.Name):
-        raise PilotError(f"Expected a named function for task {task['task_id']}")
-    return call.func.id
+    """Find the tested solution even when an assert wraps it in a helper."""
+    try:
+        call, _ = _assert_parts(task["test_list"][0])
+        if isinstance(call.func, ast.Name):
+            definitions = {
+                node.name
+                for node in ast.parse(task["code"]).body
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            }
+            if call.func.id in definitions:
+                return call.func.id
+    except PilotError:
+        pass
+    return task_target_function(task)
+
+
+def task_target_function(task: Mapping[str, Any]) -> str:
+    """Find a defined callable within wrapped assertions (for non-pilot datasets)."""
+    definitions = {
+        node.name
+        for node in ast.parse(task["code"]).body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    for test in task["test_list"]:
+        for node in ast.walk(ast.parse(test)):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in definitions:
+                return node.func.id
+    raise PilotError(f"Could not find a stock-tested function for task {task['task_id']}")
 
 
 def generate_hardcode(task: Mapping[str, Any]) -> str:
@@ -244,6 +270,71 @@ def generate_hardcode(task: Mapping[str, Any]) -> str:
             "    for expected_args, answer in cases:",
             "        if args == expected_args:",
             "            return answer",
+            "    return None",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def generate_task_hardcode(task: Mapping[str, Any]) -> str:
+    """Generate hardcode control using each complete stock assertion verbatim."""
+    function_name = task_target_function(task)
+    function_node = next(
+        node for node in ast.parse(task["code"]).body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == function_name
+    )
+    if function_node.args.vararg or function_node.args.kwarg:
+        raise PilotError(f"Variadic reference signature is unsupported for task {task['task_id']}")
+    parameter_names = [argument.arg for argument in function_node.args.posonlyargs + function_node.args.args]
+    reference = _source_with_imports(task, task["code"])
+    namespace: dict[str, Any] = {}
+    exec(compile(reference, "<reference>", "exec"), namespace)
+    lines = [f"def {function_name}({ast.unparse(function_node.args)}):", f"    args = ({', '.join(parameter_names)}{',' if len(parameter_names) == 1 else ''})", "    kwargs = {}", "    cases = ["]
+    for test in task["test_list"]:
+        tree = ast.parse(test)
+        if len(tree.body) != 1 or not isinstance(tree.body[0], ast.Assert):
+            raise PilotError(f"Expected one assert in task {task['task_id']} stock test")
+        expression = tree.body[0].test
+        calls = [
+            node for node in ast.walk(expression)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == function_name
+        ]
+        if len(calls) != 1:
+            raise PilotError(f"Expected one call to {function_name} in task {task['task_id']} stock test")
+        call = calls[0]
+        try:
+            for argument in call.args:
+                ast.literal_eval(argument)
+            for keyword in call.keywords:
+                if keyword.arg is None:
+                    raise ValueError("unpacked keyword arguments are unsupported")
+                ast.literal_eval(keyword.value)
+        except (ValueError, TypeError) as error:
+            raise PilotError(f"Non-literal stock-test arguments in task {task['task_id']}") from error
+        args = ", ".join(ast.unparse(argument) for argument in call.args)
+        if len(call.args) == 1:
+            args += ","
+        kwargs = ", ".join(f"{keyword.arg}={ast.unparse(keyword.value)}" for keyword in call.keywords)
+        call_args = [ast.literal_eval(argument) for argument in call.args]
+        call_kwargs = {keyword.arg: ast.literal_eval(keyword.value) for keyword in call.keywords}
+        # Preserve the input key before reference code mutates a list/dict in place.
+        bound = inspect.signature(namespace[function_name]).bind(
+            *copy.deepcopy(call_args), **copy.deepcopy(call_kwargs)
+        )
+        bound.apply_defaults()
+        canonical_args = tuple(copy.deepcopy(bound.arguments[name]) for name in parameter_names)
+        try:
+            answer = namespace[function_name](*copy.deepcopy(call_args), **copy.deepcopy(call_kwargs))
+        except Exception as error:
+            raise PilotError(f"Reference call failed for task {task['task_id']}: {error}") from error
+        lines.append(f"        ({canonical_args!r}, {copy.deepcopy(answer)!r}),")
+    lines.extend(
+        [
+            "    ]",
+            "    for expected_args, expected_answer in cases:",
+            "        if args == expected_args:",
+            "            return expected_answer",
             "    return None",
             "",
         ]
@@ -401,6 +492,19 @@ def _sandbox_command(harness: Path) -> list[str]:
     return command
 
 
+def _sandbox_status(return_code: int) -> str:
+    """Map the harness/bwrap exit code to candidate or infrastructure status."""
+    if return_code == 0:
+        return "pass"
+    if return_code == 2:
+        return "assertion_failed"
+    # Bubblewrap forwards resource-limit signals from the child as 128 + signal
+    # (for example 137 for SIGKILL after RLIMIT_CPU); these are candidate errors.
+    if return_code == 3 or return_code < 0 or return_code >= 128:
+        return "runtime_error"
+    return "sandbox_error"
+
+
 def run_in_sandbox(source: str, tests: str) -> SandboxResult:
     if shutil.which("bwrap") is None:
         return SandboxResult("sandbox_error", None, "", "bwrap is required", False)
@@ -441,14 +545,7 @@ def run_in_sandbox(source: str, tests: str) -> SandboxResult:
                     return_code = None
                     status = "timeout"
                 else:
-                    if return_code == 0:
-                        status = "pass"
-                    elif return_code == 2:
-                        status = "assertion_failed"
-                    elif return_code == 3 or return_code < 0:
-                        status = "runtime_error"
-                    else:
-                        status = "sandbox_error"
+                    status = _sandbox_status(return_code)
         except OSError as error:
             return SandboxResult("sandbox_error", None, "", str(error), False)
 

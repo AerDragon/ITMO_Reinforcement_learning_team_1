@@ -1,0 +1,1 @@
+assert sort_matrix([]) == []

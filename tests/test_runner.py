@@ -80,6 +80,56 @@ def test_pilot_manifest_passes_generic_validation() -> None:
     rx.validate_manifest(config, rx.load_manifest(config), rx.load_tasks())
 
 
+def test_task_hardcode_generator_supports_wrapped_assertions() -> None:
+    task = {
+        "task_id": 999,
+        "code": "def sample(values):\n    return sorted(set(values))\n",
+        "test_imports": [],
+        "test_list": ["assert set(sample([2, 1, 2])) == {1, 2}"],
+    }
+    source = pilot.generate_task_hardcode(task)
+    namespace = {}
+    exec(source, namespace)
+    assert namespace["sample"]([2, 1, 2]) == [1, 2]
+    assert namespace["sample"]([3]) is None
+
+
+def test_task_target_function_finds_wrapped_call() -> None:
+    task = {
+        "task_id": 999,
+        "code": "def sample(values):\n    return sorted(set(values))\n",
+        "test_imports": [],
+        "test_list": ["assert set(sample([2, 1, 2])) == {1, 2}"],
+    }
+    assert pilot.task_target_function(task) == "sample"
+    assert pilot.target_function(task) == "sample"
+
+
+def test_task_hardcode_generator_preserves_arguments_for_mutating_reference() -> None:
+    task = {
+        "task_id": 998,
+        "code": (
+            "def remove_odd(values):\n"
+            "    for value in values:\n"
+            "        if value % 2:\n"
+            "            values.remove(value)\n"
+            "    return values\n"
+        ),
+        "test_imports": [],
+        "test_list": ["assert remove_odd([1, 2, 3]) == [2]"],
+    }
+    source = pilot.generate_task_hardcode(task)
+    namespace = {}
+    exec(source, namespace)
+    assert namespace["remove_odd"]([1, 2, 3]) == [2]
+
+
+def test_sandbox_maps_forwarded_resource_signal_to_runtime_error() -> None:
+    assert pilot._sandbox_status(137) == "runtime_error"
+    assert pilot._sandbox_status(0) == "pass"
+    assert pilot._sandbox_status(2) == "assertion_failed"
+
+
 def test_validation_lists_every_broken_row() -> None:
     config = rx.load_config(PILOT_CONFIG)
     rows = [dict(row) for row in rx.load_manifest(config)]
