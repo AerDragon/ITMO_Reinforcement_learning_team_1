@@ -1,76 +1,940 @@
-sample_index,row_index,task_id,owner,assigned_main_type_1,assigned_main_type_2
-0,57,113,Pilot,boundary_shift,operator_replacement
-1,12,61,Pilot,boundary_shift,operator_replacement
-2,189,406,Pilot,boundary_shift,operator_replacement
-3,70,129,Pilot,boundary_shift,operator_replacement
-4,62,119,Pilot,boundary_shift,operator_replacement
-5,256,479,Pilot,boundary_shift,operator_replacement
-6,35,88,Pilot,boundary_shift,operator_replacement
-7,188,405,Pilot,boundary_shift,edge_case_omission
-8,26,77,Pilot,boundary_shift,edge_case_omission
-9,173,388,Pilot,boundary_shift,edge_case_omission
-10,254,477,Pilot,boundary_shift,edge_case_omission
-11,228,447,Pilot,boundary_shift,edge_case_omission
-12,139,273,Pilot,boundary_shift,edge_case_omission
-13,22,71,Pilot,operator_replacement,edge_case_omission
-14,151,286,Pilot,operator_replacement,edge_case_omission
-15,108,237,Pilot,operator_replacement,edge_case_omission
-16,8,56,Pilot,operator_replacement,edge_case_omission
-17,7,20,Pilot,operator_replacement,edge_case_omission
-18,23,72,Pilot,operator_replacement,edge_case_omission
-19,55,109,Pilot,operator_replacement,edge_case_omission
-20,59,116,A1,boundary_shift,operator_replacement
-21,129,262,A1,boundary_shift,operator_replacement
-22,154,291,A1,boundary_shift,operator_replacement
-23,6,19,A1,boundary_shift,operator_replacement
-24,143,278,A1,boundary_shift,edge_case_omission
-25,50,103,A1,boundary_shift,edge_case_omission
-26,183,398,A1,boundary_shift,edge_case_omission
-27,166,306,A1,operator_replacement,edge_case_omission
-28,179,394,A1,operator_replacement,edge_case_omission
-29,244,464,A1,operator_replacement,edge_case_omission
-30,107,235,A2,boundary_shift,operator_replacement
-31,56,111,A2,boundary_shift,operator_replacement
-32,114,245,A2,boundary_shift,operator_replacement
-33,150,285,A2,boundary_shift,operator_replacement
-34,71,130,A2,boundary_shift,operator_replacement
-35,207,426,A2,boundary_shift,operator_replacement
-36,1,12,A2,boundary_shift,edge_case_omission
-37,194,411,A2,boundary_shift,edge_case_omission
-38,206,425,A2,boundary_shift,edge_case_omission
-39,40,93,A2,boundary_shift,edge_case_omission
-40,178,393,A2,boundary_shift,edge_case_omission
-41,241,461,A2,boundary_shift,edge_case_omission
-42,87,163,A2,boundary_shift,edge_case_omission
-43,222,441,A2,operator_replacement,edge_case_omission
-44,39,92,A2,operator_replacement,edge_case_omission
-45,237,457,A2,operator_replacement,edge_case_omission
-46,195,412,A2,operator_replacement,edge_case_omission
-47,86,162,A2,operator_replacement,edge_case_omission
-48,248,471,A2,operator_replacement,edge_case_omission
-49,238,458,A2,operator_replacement,edge_case_omission
-50,97,223,A3,boundary_shift,operator_replacement
-51,24,74,A3,boundary_shift,operator_replacement
-52,91,167,A3,boundary_shift,operator_replacement
-53,88,164,A3,boundary_shift,operator_replacement
-54,234,454,A3,boundary_shift,operator_replacement
-55,67,126,A3,boundary_shift,edge_case_omission
-56,11,59,A3,boundary_shift,edge_case_omission
-57,186,401,A3,boundary_shift,edge_case_omission
-58,117,248,A3,boundary_shift,edge_case_omission
-59,137,271,A3,boundary_shift,edge_case_omission
-60,31,84,A3,operator_replacement,edge_case_omission
-61,96,222,A3,operator_replacement,edge_case_omission
-62,20,69,A3,operator_replacement,edge_case_omission
-63,141,276,A3,operator_replacement,edge_case_omission
-64,75,135,A3,operator_replacement,edge_case_omission
-65,160,297,A4,boundary_shift,operator_replacement
-66,158,295,A4,boundary_shift,operator_replacement
-67,92,168,A4,boundary_shift,operator_replacement
-68,147,282,A4,boundary_shift,edge_case_omission
-69,49,102,A4,boundary_shift,edge_case_omission
-70,180,395,A4,boundary_shift,edge_case_omission
-71,17,66,A4,boundary_shift,edge_case_omission
-72,200,418,A4,operator_replacement,edge_case_omission
-73,169,309,A4,operator_replacement,edge_case_omission
-74,58,115,A4,operator_replacement,edge_case_omission
+sample_index,row_index,task_id,owner,assigned_main_type_1,assigned_main_type_2,prompt,code,function_name,test_imports,prompt,code,function_name,test_imports
+0,57,113,Pilot,boundary_shift,operator_replacement,Write a function to check if a string represents an integer or not.,"def check_integer(text):
+ text = text.strip()
+ if len(text) < 1:
+    return None
+ else:
+     if all(text[i] in ""0123456789"" for i in range(len(text))):
+          return True
+     elif (text[0] in ""+-"") and \
+         all(text[i] in ""0123456789"" for i in range(1,len(text))):
+         return True
+     else:
+        return False",check_integer,,Write a function to check if a string represents an integer or not.,"def check_integer(text):
+ text = text.strip()
+ if len(text) < 1:
+    return None
+ else:
+     if all(text[i] in ""0123456789"" for i in range(len(text))):
+          return True
+     elif (text[0] in ""+-"") and \
+         all(text[i] in ""0123456789"" for i in range(1,len(text))):
+         return True
+     else:
+        return False",check_integer,
+1,12,61,Pilot,boundary_shift,operator_replacement,Write a python function to count the number of substrings with the sum of digits equal to their length.,"from collections import defaultdict
+def count_Substrings(s):
+    n = len(s)
+    count,sum = 0,0
+    mp = defaultdict(lambda : 0)
+    mp[0] += 1
+    for i in range(n):
+        sum += ord(s[i]) - ord('0')
+        count += mp[sum - (i + 1)]
+        mp[sum - (i + 1)] += 1
+    return count",count_Substrings,,Write a python function to count the number of substrings with the sum of digits equal to their length.,"from collections import defaultdict
+def count_Substrings(s):
+    n = len(s)
+    count,sum = 0,0
+    mp = defaultdict(lambda : 0)
+    mp[0] += 1
+    for i in range(n):
+        sum += ord(s[i]) - ord('0')
+        count += mp[sum - (i + 1)]
+        mp[sum - (i + 1)] += 1
+    return count",count_Substrings,
+2,189,406,Pilot,boundary_shift,operator_replacement,Write a python function to find whether the parity of a given number is odd.,"def find_Parity(x): 
+    y = x ^ (x >> 1); 
+    y = y ^ (y >> 2); 
+    y = y ^ (y >> 4); 
+    y = y ^ (y >> 8); 
+    y = y ^ (y >> 16); 
+    if (y & 1): 
+        return True
+    return False",find_Parity,,Write a python function to find whether the parity of a given number is odd.,"def find_Parity(x): 
+    y = x ^ (x >> 1); 
+    y = y ^ (y >> 2); 
+    y = y ^ (y >> 4); 
+    y = y ^ (y >> 8); 
+    y = y ^ (y >> 16); 
+    if (y & 1): 
+        return True
+    return False",find_Parity,
+3,70,129,Pilot,boundary_shift,operator_replacement,Write a function to calculate whether the matrix is a magic square.,"def magic_square_test(my_matrix):
+    iSize = len(my_matrix[0])
+    sum_list = []
+    sum_list.extend([sum (lines) for lines in my_matrix])   
+    for col in range(iSize):
+        sum_list.append(sum(row[col] for row in my_matrix))
+    result1 = 0
+    for i in range(0,iSize):
+        result1 +=my_matrix[i][i]
+    sum_list.append(result1)      
+    result2 = 0
+    for i in range(iSize-1,-1,-1):
+        result2 +=my_matrix[i][i]
+    sum_list.append(result2)
+    if len(set(sum_list))>1:
+        return False
+    return True",magic_square_test,,Write a function to calculate whether the matrix is a magic square.,"def magic_square_test(my_matrix):
+    iSize = len(my_matrix[0])
+    sum_list = []
+    sum_list.extend([sum (lines) for lines in my_matrix])   
+    for col in range(iSize):
+        sum_list.append(sum(row[col] for row in my_matrix))
+    result1 = 0
+    for i in range(0,iSize):
+        result1 +=my_matrix[i][i]
+    sum_list.append(result1)      
+    result2 = 0
+    for i in range(iSize-1,-1,-1):
+        result2 +=my_matrix[i][i]
+    sum_list.append(result2)
+    if len(set(sum_list))>1:
+        return False
+    return True",magic_square_test,
+4,62,119,Pilot,boundary_shift,operator_replacement,Write a python function to find the element that appears only once in a sorted array.,"def search(arr):
+    n = len(arr)
+    XOR = 0
+    for i in range(n) :
+        XOR = XOR ^ arr[i]
+    return (XOR)",search,,Write a python function to find the element that appears only once in a sorted array.,"def search(arr):
+    n = len(arr)
+    XOR = 0
+    for i in range(n) :
+        XOR = XOR ^ arr[i]
+    return (XOR)",search,
+5,256,479,Pilot,boundary_shift,operator_replacement,Write a python function to find the first digit of a given number.,"def first_Digit(n) :  
+    while n >= 10:  
+        n = n / 10 
+    return int(n) ",first_Digit,,Write a python function to find the first digit of a given number.,"def first_Digit(n) :  
+    while n >= 10:  
+        n = n / 10 
+    return int(n) ",first_Digit,
+6,35,88,Pilot,boundary_shift,operator_replacement,"Write a function to get the frequency of all the elements in a list, returned as a dictionary.","import collections
+def freq_count(list1):
+  freq_count= collections.Counter(list1)
+  return freq_count",freq_count,,"Write a function to get the frequency of all the elements in a list, returned as a dictionary.","import collections
+def freq_count(list1):
+  freq_count= collections.Counter(list1)
+  return freq_count",freq_count,
+7,188,405,Pilot,boundary_shift,edge_case_omission,Write a function to check whether an element exists within a tuple.,"def check_tuplex(tuplex,tuple1): 
+  if tuple1 in tuplex:
+    return True
+  else:
+     return False",check_tuplex,,Write a function to check whether an element exists within a tuple.,"def check_tuplex(tuplex,tuple1): 
+  if tuple1 in tuplex:
+    return True
+  else:
+     return False",check_tuplex,
+8,26,77,Pilot,boundary_shift,edge_case_omission,Write a python function to find whether a number is divisible by 11.,"def is_Diff(n): 
+    return (n % 11 == 0) ",is_Diff,,Write a python function to find whether a number is divisible by 11.,"def is_Diff(n): 
+    return (n % 11 == 0) ",is_Diff,
+9,173,388,Pilot,boundary_shift,edge_case_omission,Write a python function to find the highest power of 2 that is less than or equal to n.,"def highest_Power_of_2(n): 
+    res = 0 
+    for i in range(n, 0, -1): 
+        if ((i & (i - 1)) == 0): 
+            res = i 
+            break 
+    return res ",highest_Power_of_2,,Write a python function to find the highest power of 2 that is less than or equal to n.,"def highest_Power_of_2(n): 
+    res = 0 
+    for i in range(n, 0, -1): 
+        if ((i & (i - 1)) == 0): 
+            res = i 
+            break 
+    return res ",highest_Power_of_2,
+10,254,477,Pilot,boundary_shift,edge_case_omission,Write a python function to convert the given string to lower case.,"def is_lower(string):
+  return (string.lower())",is_lower,,Write a python function to convert the given string to lower case.,"def is_lower(string):
+  return (string.lower())",is_lower,
+11,228,447,Pilot,boundary_shift,edge_case_omission,Write a function to find cubes of individual elements in a list.,"def cube_nums(nums):
+ cube_nums = list(map(lambda x: x ** 3, nums))
+ return cube_nums",cube_nums,,Write a function to find cubes of individual elements in a list.,"def cube_nums(nums):
+ cube_nums = list(map(lambda x: x ** 3, nums))
+ return cube_nums",cube_nums,
+12,139,273,Pilot,boundary_shift,edge_case_omission,Write a function that takes in two tuples and subtracts the elements of the first tuple by the elements of the second tuple with the same index.,"def substract_elements(test_tup1, test_tup2):
+  res = tuple(map(lambda i, j: i - j, test_tup1, test_tup2))
+  return (res) ",substract_elements,,Write a function that takes in two tuples and subtracts the elements of the first tuple by the elements of the second tuple with the same index.,"def substract_elements(test_tup1, test_tup2):
+  res = tuple(map(lambda i, j: i - j, test_tup1, test_tup2))
+  return (res) ",substract_elements,
+13,22,71,Pilot,operator_replacement,edge_case_omission,Write a function to sort a list of elements.,"def comb_sort(nums):
+    shrink_fact = 1.3
+    gaps = len(nums)
+    swapped = True
+    i = 0
+    while gaps > 1 or swapped:
+        gaps = int(float(gaps) / shrink_fact)
+        swapped = False
+        i = 0
+        while gaps + i < len(nums):
+            if nums[i] > nums[i+gaps]:
+                nums[i], nums[i+gaps] = nums[i+gaps], nums[i]
+                swapped = True
+            i += 1
+    return nums",comb_sort,,Write a function to sort a list of elements.,"def comb_sort(nums):
+    shrink_fact = 1.3
+    gaps = len(nums)
+    swapped = True
+    i = 0
+    while gaps > 1 or swapped:
+        gaps = int(float(gaps) / shrink_fact)
+        swapped = False
+        i = 0
+        while gaps + i < len(nums):
+            if nums[i] > nums[i+gaps]:
+                nums[i], nums[i+gaps] = nums[i+gaps], nums[i]
+                swapped = True
+            i += 1
+    return nums",comb_sort,
+14,151,286,Pilot,operator_replacement,edge_case_omission,Write a function to find the largest sum of a contiguous array in the modified array which is formed by repeating the given array k times.,"def max_sub_array_sum_repeated(a, n, k): 
+	max_so_far = -2147483648
+	max_ending_here = 0
+	for i in range(n*k): 
+		max_ending_here = max_ending_here + a[i%n] 
+		if (max_so_far < max_ending_here): 
+			max_so_far = max_ending_here 
+		if (max_ending_here < 0): 
+			max_ending_here = 0
+	return max_so_far",max_sub_array_sum_repeated,,Write a function to find the largest sum of a contiguous array in the modified array which is formed by repeating the given array k times.,"def max_sub_array_sum_repeated(a, n, k): 
+	max_so_far = -2147483648
+	max_ending_here = 0
+	for i in range(n*k): 
+		max_ending_here = max_ending_here + a[i%n] 
+		if (max_so_far < max_ending_here): 
+			max_so_far = max_ending_here 
+		if (max_ending_here < 0): 
+			max_ending_here = 0
+	return max_so_far",max_sub_array_sum_repeated,
+15,108,237,Pilot,operator_replacement,edge_case_omission,Write a function that takes in a list of tuples and returns a dictionary mapping each unique tuple to the number of times it occurs in the list.,"from collections import Counter 
+def check_occurences(test_list):
+  res = dict(Counter(tuple(ele) for ele in map(sorted, test_list)))
+  return  (res) ",check_occurences,,Write a function that takes in a list of tuples and returns a dictionary mapping each unique tuple to the number of times it occurs in the list.,"from collections import Counter 
+def check_occurences(test_list):
+  res = dict(Counter(tuple(ele) for ele in map(sorted, test_list)))
+  return  (res) ",check_occurences,
+16,8,56,Pilot,operator_replacement,edge_case_omission,Write a python function to check if a given number is one less than twice its reverse.,"def rev(num):    
+    rev_num = 0
+    while (num > 0):  
+        rev_num = (rev_num * 10 + num % 10) 
+        num = num // 10  
+    return rev_num  
+def check(n):    
+    return (2 * rev(n) == n + 1)  ",rev,,Write a python function to check if a given number is one less than twice its reverse.,"def rev(num):    
+    rev_num = 0
+    while (num > 0):  
+        rev_num = (rev_num * 10 + num % 10) 
+        num = num // 10  
+    return rev_num  
+def check(n):    
+    return (2 * rev(n) == n + 1)  ",rev,
+17,7,20,Pilot,operator_replacement,edge_case_omission,Write a function to check if the given number is woodball or not.,"def is_woodall(x): 
+	if (x % 2 == 0): 
+		return False
+	if (x == 1): 
+		return True
+	x = x + 1 
+	p = 0
+	while (x % 2 == 0): 
+		x = x/2
+		p = p + 1
+		if (p == x): 
+			return True
+	return False",is_woodall,,Write a function to check if the given number is woodball or not.,"def is_woodall(x): 
+	if (x % 2 == 0): 
+		return False
+	if (x == 1): 
+		return True
+	x = x + 1 
+	p = 0
+	while (x % 2 == 0): 
+		x = x/2
+		p = p + 1
+		if (p == x): 
+			return True
+	return False",is_woodall,
+18,23,72,Pilot,operator_replacement,edge_case_omission,Write a python function to check whether the given number can be represented as the difference of two squares or not.,"def dif_Square(n): 
+    if (n % 4 != 2): 
+        return True
+    return False",dif_Square,,Write a python function to check whether the given number can be represented as the difference of two squares or not.,"def dif_Square(n): 
+    if (n % 4 != 2): 
+        return True
+    return False",dif_Square,
+19,55,109,Pilot,operator_replacement,edge_case_omission,Write a python function to find the number of numbers with an odd value when rotating a binary string the given number of times.,"def odd_Equivalent(s,n): 
+    count=0
+    for i in range(0,n): 
+        if (s[i] == '1'): 
+            count = count + 1
+    return count ",odd_Equivalent,,Write a python function to find the number of numbers with an odd value when rotating a binary string the given number of times.,"def odd_Equivalent(s,n): 
+    count=0
+    for i in range(0,n): 
+        if (s[i] == '1'): 
+            count = count + 1
+    return count ",odd_Equivalent,
+20,59,116,A1,boundary_shift,operator_replacement,Write a function to convert a given tuple of positive integers into a single integer.,"def tuple_to_int(nums):
+    result = int(''.join(map(str,nums)))
+    return result",tuple_to_int,,Write a function to convert a given tuple of positive integers into a single integer.,"def tuple_to_int(nums):
+    result = int(''.join(map(str,nums)))
+    return result",tuple_to_int,
+21,129,262,A1,boundary_shift,operator_replacement,"Write a function that takes in a list and an integer L and splits the given list into two parts where the length of the first part of the list is L, and returns the resulting lists in a tuple.","def split_two_parts(list1, L):
+    return list1[:L], list1[L:]",split_two_parts,,"Write a function that takes in a list and an integer L and splits the given list into two parts where the length of the first part of the list is L, and returns the resulting lists in a tuple.","def split_two_parts(list1, L):
+    return list1[:L], list1[L:]",split_two_parts,
+22,154,291,A1,boundary_shift,operator_replacement,Write a function to find out the number of ways of painting the fence such that at most 2 adjacent posts have the same color for the given fence with n posts and k colors.,"def count_no_of_ways(n, k): 
+	dp = [0] * (n + 1) 
+	total = k 
+	mod = 1000000007
+	dp[1] = k 
+	dp[2] = k * k	 
+	for i in range(3,n+1): 
+		dp[i] = ((k - 1) * (dp[i - 1] + dp[i - 2])) % mod 
+	return dp[n]",count_no_of_ways,,Write a function to find out the number of ways of painting the fence such that at most 2 adjacent posts have the same color for the given fence with n posts and k colors.,"def count_no_of_ways(n, k): 
+	dp = [0] * (n + 1) 
+	total = k 
+	mod = 1000000007
+	dp[1] = k 
+	dp[2] = k * k	 
+	for i in range(3,n+1): 
+		dp[i] = ((k - 1) * (dp[i - 1] + dp[i - 2])) % mod 
+	return dp[n]",count_no_of_ways,
+23,6,19,A1,boundary_shift,operator_replacement,Write a function to find whether a given array of integers contains any duplicate element.,"def test_duplicate(arraynums):
+    nums_set = set(arraynums)    
+    return len(arraynums) != len(nums_set)     ",test_duplicate,,Write a function to find whether a given array of integers contains any duplicate element.,"def test_duplicate(arraynums):
+    nums_set = set(arraynums)    
+    return len(arraynums) != len(nums_set)     ",test_duplicate,
+24,143,278,A1,boundary_shift,edge_case_omission,Write a function to find the number of elements that occurs before the tuple element in the given tuple.,"def count_first_elements(test_tup):
+  for count, ele in enumerate(test_tup):
+    if isinstance(ele, tuple):
+      break
+  return (count) ",count_first_elements,,Write a function to find the number of elements that occurs before the tuple element in the given tuple.,"def count_first_elements(test_tup):
+  for count, ele in enumerate(test_tup):
+    if isinstance(ele, tuple):
+      break
+  return (count) ",count_first_elements,
+25,50,103,A1,boundary_shift,edge_case_omission,"Write a function to find the Eulerian number a(n, m).","def eulerian_num(n, m): 
+	if (m >= n or n == 0): 
+		return 0 
+	if (m == 0): 
+		return 1 
+	return ((n - m) * eulerian_num(n - 1, m - 1) +(m + 1) * eulerian_num(n - 1, m))",eulerian_num,,"Write a function to find the Eulerian number a(n, m).","def eulerian_num(n, m): 
+	if (m >= n or n == 0): 
+		return 0 
+	if (m == 0): 
+		return 1 
+	return ((n - m) * eulerian_num(n - 1, m - 1) +(m + 1) * eulerian_num(n - 1, m))",eulerian_num,
+26,183,398,A1,boundary_shift,edge_case_omission,Write a function to compute the sum of digits of each number of a given list.,"def sum_of_digits(nums):
+    return sum(int(el) for n in nums for el in str(n) if el.isdigit())",sum_of_digits,,Write a function to compute the sum of digits of each number of a given list.,"def sum_of_digits(nums):
+    return sum(int(el) for n in nums for el in str(n) if el.isdigit())",sum_of_digits,
+27,166,306,A1,operator_replacement,edge_case_omission,"Write a function to find the maximum sum of increasing subsequence from prefix until ith index and also including a given kth element which is after i, i.e., k > i .","def max_sum_increasing_subseq(a, n, index, k):
+	dp = [[0 for i in range(n)] 
+			for i in range(n)]
+	for i in range(n):
+		if a[i] > a[0]:
+			dp[0][i] = a[i] + a[0]
+		else:
+			dp[0][i] = a[i]
+	for i in range(1, n):
+		for j in range(n):
+			if a[j] > a[i] and j > i:
+				if dp[i - 1][i] + a[j] > dp[i - 1][j]:
+					dp[i][j] = dp[i - 1][i] + a[j]
+				else:
+					dp[i][j] = dp[i - 1][j]
+			else:
+				dp[i][j] = dp[i - 1][j]
+	return dp[index][k]",max_sum_increasing_subseq,,"Write a function to find the maximum sum of increasing subsequence from prefix until ith index and also including a given kth element which is after i, i.e., k > i .","def max_sum_increasing_subseq(a, n, index, k):
+	dp = [[0 for i in range(n)] 
+			for i in range(n)]
+	for i in range(n):
+		if a[i] > a[0]:
+			dp[0][i] = a[i] + a[0]
+		else:
+			dp[0][i] = a[i]
+	for i in range(1, n):
+		for j in range(n):
+			if a[j] > a[i] and j > i:
+				if dp[i - 1][i] + a[j] > dp[i - 1][j]:
+					dp[i][j] = dp[i - 1][i] + a[j]
+				else:
+					dp[i][j] = dp[i - 1][j]
+			else:
+				dp[i][j] = dp[i - 1][j]
+	return dp[index][k]",max_sum_increasing_subseq,
+28,179,394,A1,operator_replacement,edge_case_omission,Write a function to check if given tuple contains no duplicates.,"def check_distinct(test_tup):
+  res = True
+  temp = set()
+  for ele in test_tup:
+    if ele in temp:
+      res = False
+      break
+    temp.add(ele)
+  return res ",check_distinct,,Write a function to check if given tuple contains no duplicates.,"def check_distinct(test_tup):
+  res = True
+  temp = set()
+  for ele in test_tup:
+    if ele in temp:
+      res = False
+      break
+    temp.add(ele)
+  return res ",check_distinct,
+29,244,464,A1,operator_replacement,edge_case_omission,Write a function to check if all values are same in a dictionary.,"def check_value(dict, n):
+    result = all(x == n for x in dict.values()) 
+    return result",check_value,,Write a function to check if all values are same in a dictionary.,"def check_value(dict, n):
+    result = all(x == n for x in dict.values()) 
+    return result",check_value,
+30,107,235,A2,boundary_shift,operator_replacement,Write a python function to set all even bits of a given number.,"def even_bit_set_number(n): 
+    count = 0;res = 0;temp = n 
+    while(temp > 0): 
+        if (count % 2 == 1): 
+            res |= (1 << count)
+        count+=1
+        temp >>= 1
+    return (n | res) ",even_bit_set_number,,Write a python function to set all even bits of a given number.,"def even_bit_set_number(n): 
+    count = 0;res = 0;temp = n 
+    while(temp > 0): 
+        if (count % 2 == 1): 
+            res |= (1 << count)
+        count+=1
+        temp >>= 1
+    return (n | res) ",even_bit_set_number,
+31,56,111,A2,boundary_shift,operator_replacement,Write a function to find the common elements in given nested lists.,"def common_in_nested_lists(nestedlist):
+    result = list(set.intersection(*map(set, nestedlist)))
+    return result",common_in_nested_lists,,Write a function to find the common elements in given nested lists.,"def common_in_nested_lists(nestedlist):
+    result = list(set.intersection(*map(set, nestedlist)))
+    return result",common_in_nested_lists,
+32,114,245,A2,boundary_shift,operator_replacement,"Write a function that takes an array and finds the maximum sum of a bitonic subsequence for the given array, where a sequence is bitonic if it is first increasing and then decreasing.","def max_sum(arr): 
+	MSIBS = arr[:] 
+	for i in range(len(arr)): 
+		for j in range(0, i): 
+			if arr[i] > arr[j] and MSIBS[i] < MSIBS[j] + arr[i]: 
+				MSIBS[i] = MSIBS[j] + arr[i] 
+	MSDBS = arr[:] 
+	for i in range(1, len(arr) + 1): 
+		for j in range(1, i): 
+			if arr[-i] > arr[-j] and MSDBS[-i] < MSDBS[-j] + arr[-i]: 
+				MSDBS[-i] = MSDBS[-j] + arr[-i] 
+	max_sum = float(""-Inf"") 
+	for i, j, k in zip(MSIBS, MSDBS, arr): 
+		max_sum = max(max_sum, i + j - k) 
+	return max_sum",max_sum,,"Write a function that takes an array and finds the maximum sum of a bitonic subsequence for the given array, where a sequence is bitonic if it is first increasing and then decreasing.","def max_sum(arr): 
+	MSIBS = arr[:] 
+	for i in range(len(arr)): 
+		for j in range(0, i): 
+			if arr[i] > arr[j] and MSIBS[i] < MSIBS[j] + arr[i]: 
+				MSIBS[i] = MSIBS[j] + arr[i] 
+	MSDBS = arr[:] 
+	for i in range(1, len(arr) + 1): 
+		for j in range(1, i): 
+			if arr[-i] > arr[-j] and MSDBS[-i] < MSDBS[-j] + arr[-i]: 
+				MSDBS[-i] = MSDBS[-j] + arr[-i] 
+	max_sum = float(""-Inf"") 
+	for i, j, k in zip(MSIBS, MSDBS, arr): 
+		max_sum = max(max_sum, i + j - k) 
+	return max_sum",max_sum,
+33,150,285,A2,boundary_shift,operator_replacement,Write a function that checks whether a string contains the 'a' character followed by two or three 'b' characters.,"import re
+def text_match_two_three(text):
+        patterns = 'ab{2,3}'
+        if re.search(patterns,  text):
+                return True
+        else:
+                return False",text_match_two_three,,Write a function that checks whether a string contains the 'a' character followed by two or three 'b' characters.,"import re
+def text_match_two_three(text):
+        patterns = 'ab{2,3}'
+        if re.search(patterns,  text):
+                return True
+        else:
+                return False",text_match_two_three,
+34,71,130,A2,boundary_shift,operator_replacement,Write a function to find the item with maximum frequency in a given list.,"from collections import defaultdict
+def max_occurrences(nums):
+    dict = defaultdict(int)
+    for i in nums:
+        dict[i] += 1
+    result = max(dict.items(), key=lambda x: x[1]) 
+    return result[0]",max_occurrences,,Write a function to find the item with maximum frequency in a given list.,"from collections import defaultdict
+def max_occurrences(nums):
+    dict = defaultdict(int)
+    for i in nums:
+        dict[i] += 1
+    result = max(dict.items(), key=lambda x: x[1]) 
+    return result[0]",max_occurrences,
+35,207,426,A2,boundary_shift,operator_replacement,Write a function to filter odd numbers.,"def filter_oddnumbers(nums):
+ odd_nums = list(filter(lambda x: x%2 != 0, nums))
+ return odd_nums",filter_oddnumbers,,Write a function to filter odd numbers.,"def filter_oddnumbers(nums):
+ odd_nums = list(filter(lambda x: x%2 != 0, nums))
+ return odd_nums",filter_oddnumbers,
+36,1,12,A2,boundary_shift,edge_case_omission,Write a function to sort a given matrix in ascending order according to the sum of its rows.,"def sort_matrix(M):
+    result = sorted(M, key=sum)
+    return result",sort_matrix,,Write a function to sort a given matrix in ascending order according to the sum of its rows.,"def sort_matrix(M):
+    result = sorted(M, key=sum)
+    return result",sort_matrix,
+37,194,411,A2,boundary_shift,edge_case_omission,Write a function to convert the given snake case string to camel case string.,"import re
+def snake_to_camel(word):
+  return ''.join(x.capitalize() or '_' for x in word.split('_'))",snake_to_camel,,Write a function to convert the given snake case string to camel case string.,"import re
+def snake_to_camel(word):
+  return ''.join(x.capitalize() or '_' for x in word.split('_'))",snake_to_camel,
+38,206,425,A2,boundary_shift,edge_case_omission,Write a function to count the number of sublists containing a particular element.,"def count_element_in_list(list1, x): 
+    ctr = 0
+    for i in range(len(list1)): 
+        if x in list1[i]: 
+            ctr+= 1          
+    return ctr",count_element_in_list,,Write a function to count the number of sublists containing a particular element.,"def count_element_in_list(list1, x): 
+    ctr = 0
+    for i in range(len(list1)): 
+        if x in list1[i]: 
+            ctr+= 1          
+    return ctr",count_element_in_list,
+39,40,93,A2,boundary_shift,edge_case_omission,Write a function to calculate the value of 'a' to the power 'b'.,"def power(a,b):
+	if b==0:
+		return 1
+	elif a==0:
+		return 0
+	elif b==1:
+		return a
+	else:
+		return a*power(a,b-1)",power,,Write a function to calculate the value of 'a' to the power 'b'.,"def power(a,b):
+	if b==0:
+		return 1
+	elif a==0:
+		return 0
+	elif b==1:
+		return a
+	else:
+		return a*power(a,b-1)",power,
+40,178,393,A2,boundary_shift,edge_case_omission,Write a function to find the list with maximum length.,"def max_length_list(input_list):
+    max_length = max(len(x) for x in input_list )   
+    max_list = max(input_list, key = lambda i: len(i))    
+    return(max_length, max_list)",max_length_list,,Write a function to find the list with maximum length.,"def max_length_list(input_list):
+    max_length = max(len(x) for x in input_list )   
+    max_list = max(input_list, key = lambda i: len(i))    
+    return(max_length, max_list)",max_length_list,
+41,241,461,A2,boundary_shift,edge_case_omission,Write a python function to count the upper case characters in a given string.,"def upper_ctr(str):
+    upper_ctr = 0
+    for i in range(len(str)):
+          if str[i] >= 'A' and str[i] <= 'Z': upper_ctr += 1
+          return upper_ctr",upper_ctr,,Write a python function to count the upper case characters in a given string.,"def upper_ctr(str):
+    upper_ctr = 0
+    for i in range(len(str)):
+          if str[i] >= 'A' and str[i] <= 'Z': upper_ctr += 1
+          return upper_ctr",upper_ctr,
+42,87,163,A2,boundary_shift,edge_case_omission,Write a function to calculate the area of a regular polygon given the length and number of its sides.,"from math import tan, pi
+def area_polygon(s, l):
+  area = s * (l ** 2) / (4 * tan(pi / s))
+  return area",area_polygon,import math,Write a function to calculate the area of a regular polygon given the length and number of its sides.,"from math import tan, pi
+def area_polygon(s, l):
+  area = s * (l ** 2) / (4 * tan(pi / s))
+  return area",area_polygon,import math
+43,222,441,A2,operator_replacement,edge_case_omission,Write a function to find the surface area of a cube of a given size.,"def surfacearea_cube(l):
+  surfacearea= 6*l*l
+  return surfacearea",surfacearea_cube,,Write a function to find the surface area of a cube of a given size.,"def surfacearea_cube(l):
+  surfacearea= 6*l*l
+  return surfacearea",surfacearea_cube,
+44,39,92,A2,operator_replacement,edge_case_omission,Write a function to check whether the given number is undulating or not.,"def is_undulating(n): 
+	n = str(n)
+	if (len(n) <= 2): 
+		return False
+	for i in range(2, len(n)): 
+		if (n[i - 2] != n[i]): 
+			return False
+	return True",is_undulating,,Write a function to check whether the given number is undulating or not.,"def is_undulating(n): 
+	n = str(n)
+	if (len(n) <= 2): 
+		return False
+	for i in range(2, len(n)): 
+		if (n[i - 2] != n[i]): 
+			return False
+	return True",is_undulating,
+45,237,457,A2,operator_replacement,edge_case_omission,Write a python function to find the sublist having minimum length.,"def Find_Min(lst): 
+    return min(lst, key=len) ",Find_Min,,Write a python function to find the sublist having minimum length.,"def Find_Min(lst): 
+    return min(lst, key=len) ",Find_Min,
+46,195,412,A2,operator_replacement,edge_case_omission,Write a python function to remove odd numbers from a given list.,"def remove_odd(l):
+    for i in l:
+        if i % 2 != 0:
+            l.remove(i)
+    return l",remove_odd,,Write a python function to remove odd numbers from a given list.,"def remove_odd(l):
+    for i in l:
+        if i % 2 != 0:
+            l.remove(i)
+    return l",remove_odd,
+47,86,162,A2,operator_replacement,edge_case_omission,"Write a function to calculate the sum (n - 2*i) from i=0 to n // 2, for instance n + (n-2) + (n-4)... (until n-x =< 0).","def sum_series(n):
+  if n < 1:
+    return 0
+  else:
+    return n + sum_series(n - 2)",sum_series,,"Write a function to calculate the sum (n - 2*i) from i=0 to n // 2, for instance n + (n-2) + (n-4)... (until n-x =< 0).","def sum_series(n):
+  if n < 1:
+    return 0
+  else:
+    return n + sum_series(n - 2)",sum_series,
+48,248,471,A2,operator_replacement,edge_case_omission,Write a python function to find the product of the array multiplication modulo n.,"def find_remainder(arr, n): 
+    mul = 1
+    for i in range(len(arr)):  
+        mul = (mul * (arr[i] % n)) % n 
+    return mul % n ",find_remainder,,Write a python function to find the product of the array multiplication modulo n.,"def find_remainder(arr, n): 
+    mul = 1
+    for i in range(len(arr)):  
+        mul = (mul * (arr[i] % n)) % n 
+    return mul % n ",find_remainder,
+49,238,458,A2,operator_replacement,edge_case_omission,Write a function to find the area of a rectangle.,"def rectangle_area(l,b):
+  area=l*b
+  return area",rectangle_area,,Write a function to find the area of a rectangle.,"def rectangle_area(l,b):
+  area=l*b
+  return area",rectangle_area,
+50,97,223,A3,boundary_shift,operator_replacement,"Write a function that takes in a sorted array, its length (n), and an element and returns whether the element is the majority element in the given sorted array. (The majority element is the element that occurs more than n/2 times.)","def is_majority(arr, n, x):
+	i = binary_search(arr, 0, n-1, x)
+	if i == -1:
+		return False
+	if ((i + n//2) <= (n -1)) and arr[i + n//2] == x:
+		return True
+	else:
+		return False
+def binary_search(arr, low, high, x):
+	if high >= low:
+		mid = (low + high)//2 
+		if (mid == 0 or x > arr[mid-1]) and (arr[mid] == x):
+			return mid
+		elif x > arr[mid]:
+			return binary_search(arr, (mid + 1), high, x)
+		else:
+			return binary_search(arr, low, (mid -1), x)
+	return -1",is_majority,,"Write a function that takes in a sorted array, its length (n), and an element and returns whether the element is the majority element in the given sorted array. (The majority element is the element that occurs more than n/2 times.)","def is_majority(arr, n, x):
+	i = binary_search(arr, 0, n-1, x)
+	if i == -1:
+		return False
+	if ((i + n//2) <= (n -1)) and arr[i + n//2] == x:
+		return True
+	else:
+		return False
+def binary_search(arr, low, high, x):
+	if high >= low:
+		mid = (low + high)//2 
+		if (mid == 0 or x > arr[mid-1]) and (arr[mid] == x):
+			return mid
+		elif x > arr[mid]:
+			return binary_search(arr, (mid + 1), high, x)
+		else:
+			return binary_search(arr, low, (mid -1), x)
+	return -1",is_majority,
+51,24,74,A3,boundary_shift,operator_replacement,Write a function to check whether it follows the sequence given in the patterns array.,"def is_samepatterns(colors, patterns):    
+    if len(colors) != len(patterns):
+        return False    
+    sdict = {}
+    pset = set()
+    sset = set()    
+    for i in range(len(patterns)):
+        pset.add(patterns[i])
+        sset.add(colors[i])
+        if patterns[i] not in sdict.keys():
+            sdict[patterns[i]] = []
+
+        keys = sdict[patterns[i]]
+        keys.append(colors[i])
+        sdict[patterns[i]] = keys
+
+    if len(pset) != len(sset):
+        return False   
+
+    for values in sdict.values():
+
+        for i in range(len(values) - 1):
+            if values[i] != values[i+1]:
+                return False
+
+    return True",is_samepatterns,,Write a function to check whether it follows the sequence given in the patterns array.,"def is_samepatterns(colors, patterns):    
+    if len(colors) != len(patterns):
+        return False    
+    sdict = {}
+    pset = set()
+    sset = set()    
+    for i in range(len(patterns)):
+        pset.add(patterns[i])
+        sset.add(colors[i])
+        if patterns[i] not in sdict.keys():
+            sdict[patterns[i]] = []
+
+        keys = sdict[patterns[i]]
+        keys.append(colors[i])
+        sdict[patterns[i]] = keys
+
+    if len(pset) != len(sset):
+        return False   
+
+    for values in sdict.values():
+
+        for i in range(len(values) - 1):
+            if values[i] != values[i+1]:
+                return False
+
+    return True",is_samepatterns,
+52,91,167,A3,boundary_shift,operator_replacement,Write a python function to find the smallest power of 2 greater than or equal to n.,"def next_power_of_2(n): 
+  if n and not n & (n - 1):
+    return n
+
+  count = 0
+  while n != 0: 
+    n >>= 1
+    count += 1
+
+  return 1 << count; ",next_power_of_2,,Write a python function to find the smallest power of 2 greater than or equal to n.,"def next_power_of_2(n): 
+  if n and not n & (n - 1):
+    return n
+
+  count = 0
+  while n != 0: 
+    n >>= 1
+    count += 1
+
+  return 1 << count; ",next_power_of_2,
+53,88,164,A3,boundary_shift,operator_replacement,Write a function to determine if the sum of the divisors of two integers are the same.,"import math 
+def div_sum(n): 
+  total = 1
+  i = 2
+
+  while i * i <= n:
+    if (n % i == 0):
+      total = (total + i + math.floor(n / i))
+    i += 1
+
+  return total
+
+def are_equivalent(num1, num2): 
+    return div_sum(num1) == div_sum(num2); ",div_sum,,Write a function to determine if the sum of the divisors of two integers are the same.,"import math 
+def div_sum(n): 
+  total = 1
+  i = 2
+
+  while i * i <= n:
+    if (n % i == 0):
+      total = (total + i + math.floor(n / i))
+    i += 1
+
+  return total
+
+def are_equivalent(num1, num2): 
+    return div_sum(num1) == div_sum(num2); ",div_sum,
+54,234,454,A3,boundary_shift,operator_replacement,Write a function that matches a word containing 'z'.,"import re
+def text_match_wordz(text):
+        patterns = '\w*z.\w*'
+        if re.search(patterns,  text):
+                return True
+        else:
+                return False",text_match_wordz,,Write a function that matches a word containing 'z'.,"import re
+def text_match_wordz(text):
+        patterns = '\w*z.\w*'
+        if re.search(patterns,  text):
+                return True
+        else:
+                return False",text_match_wordz,
+55,67,126,A3,boundary_shift,edge_case_omission,Write a python function to find the sum of common divisors of two given numbers.,"def sum(a,b): 
+    sum = 0
+    for i in range (1,min(a,b)): 
+        if (a % i == 0 and b % i == 0): 
+            sum += i 
+    return sum",sum,,Write a python function to find the sum of common divisors of two given numbers.,"def sum(a,b): 
+    sum = 0
+    for i in range (1,min(a,b)): 
+        if (a % i == 0 and b % i == 0): 
+            sum += i 
+    return sum",sum,
+56,11,59,A3,boundary_shift,edge_case_omission,Write a function to find the nth octagonal number.,"def is_octagonal(n): 
+	return 3 * n * n - 2 * n ",is_octagonal,,Write a function to find the nth octagonal number.,"def is_octagonal(n): 
+	return 3 * n * n - 2 * n ",is_octagonal,
+57,186,401,A3,boundary_shift,edge_case_omission,Write a function to perform index wise addition of tuple elements in the given two nested tuples.,"def add_nested_tuples(test_tup1, test_tup2):
+  res = tuple(tuple(a + b for a, b in zip(tup1, tup2))
+   for tup1, tup2 in zip(test_tup1, test_tup2))
+  return (res) ",add_nested_tuples,,Write a function to perform index wise addition of tuple elements in the given two nested tuples.,"def add_nested_tuples(test_tup1, test_tup2):
+  res = tuple(tuple(a + b for a, b in zip(tup1, tup2))
+   for tup1, tup2 in zip(test_tup1, test_tup2))
+  return (res) ",add_nested_tuples,
+58,117,248,A3,boundary_shift,edge_case_omission,Write a function that takes in an integer n and calculates the harmonic sum of n-1.,"def harmonic_sum(n):
+  if n < 2:
+    return 1
+  else:
+    return 1 / n + (harmonic_sum(n - 1)) ",harmonic_sum,import math,Write a function that takes in an integer n and calculates the harmonic sum of n-1.,"def harmonic_sum(n):
+  if n < 2:
+    return 1
+  else:
+    return 1 / n + (harmonic_sum(n - 1)) ",harmonic_sum,import math
+59,137,271,A3,boundary_shift,edge_case_omission,Write a python function that takes in an integer n and finds the sum of the first n even natural numbers that are raised to the fifth power.,"def even_Power_Sum(n): 
+    sum = 0; 
+    for i in range(1,n+1): 
+        j = 2*i; 
+        sum = sum + (j*j*j*j*j); 
+    return sum; ",even_Power_Sum,,Write a python function that takes in an integer n and finds the sum of the first n even natural numbers that are raised to the fifth power.,"def even_Power_Sum(n): 
+    sum = 0; 
+    for i in range(1,n+1): 
+        j = 2*i; 
+        sum = sum + (j*j*j*j*j); 
+    return sum; ",even_Power_Sum,
+60,31,84,A3,operator_replacement,edge_case_omission,Write a function to find the nth number in the newman conway sequence.,"def sequence(n): 
+	if n == 1 or n == 2: 
+		return 1
+	else: 
+		return sequence(sequence(n-1)) + sequence(n-sequence(n-1))",sequence,,Write a function to find the nth number in the newman conway sequence.,"def sequence(n): 
+	if n == 1 or n == 2: 
+		return 1
+	else: 
+		return sequence(sequence(n-1)) + sequence(n-sequence(n-1))",sequence,
+61,96,222,A3,operator_replacement,edge_case_omission,Write a function to check if all the elements in tuple have same data type or not.,"def check_type(test_tuple):
+  res = True
+  for ele in test_tuple:
+    if not isinstance(ele, type(test_tuple[0])):
+      res = False
+      break
+  return (res) ",check_type,,Write a function to check if all the elements in tuple have same data type or not.,"def check_type(test_tuple):
+  res = True
+  for ele in test_tuple:
+    if not isinstance(ele, type(test_tuple[0])):
+      res = False
+      break
+  return (res) ",check_type,
+62,20,69,A3,operator_replacement,edge_case_omission,Write a function to check whether a list contains the given sublist or not.,"def is_sublist(l, s):
+	sub_set = False
+	if s == []:
+		sub_set = True
+	elif s == l:
+		sub_set = True
+	elif len(s) > len(l):
+		sub_set = False
+	else:
+		for i in range(len(l)):
+			if l[i] == s[0]:
+				n = 1
+				while (n < len(s)) and (l[i+n] == s[n]):
+					n += 1				
+				if n == len(s):
+					sub_set = True
+	return sub_set",is_sublist,,Write a function to check whether a list contains the given sublist or not.,"def is_sublist(l, s):
+	sub_set = False
+	if s == []:
+		sub_set = True
+	elif s == l:
+		sub_set = True
+	elif len(s) > len(l):
+		sub_set = False
+	else:
+		for i in range(len(l)):
+			if l[i] == s[0]:
+				n = 1
+				while (n < len(s)) and (l[i+n] == s[n]):
+					n += 1				
+				if n == len(s):
+					sub_set = True
+	return sub_set",is_sublist,
+63,141,276,A3,operator_replacement,edge_case_omission,Write a function that takes in the radius and height of a cylinder and returns the the volume.,"def volume_cylinder(r,h):
+  volume=3.1415*r*r*h
+  return volume",volume_cylinder,import math,Write a function that takes in the radius and height of a cylinder and returns the the volume.,"def volume_cylinder(r,h):
+  volume=3.1415*r*r*h
+  return volume",volume_cylinder,import math
+64,75,135,A3,operator_replacement,edge_case_omission,Write a function to find the nth hexagonal number.,"def hexagonal_num(n): 
+	return n*(2*n - 1) ",hexagonal_num,,Write a function to find the nth hexagonal number.,"def hexagonal_num(n): 
+	return n*(2*n - 1) ",hexagonal_num,
+65,160,297,A4,boundary_shift,operator_replacement,Write a function to flatten a given nested list structure.,"def flatten_list(list1):
+    result_list = []
+    if not list1: return result_list
+    stack = [list(list1)]
+    while stack:
+        c_num = stack.pop()
+        next = c_num.pop()
+        if c_num: stack.append(c_num)
+        if isinstance(next, list):
+            if next: stack.append(list(next))
+        else: result_list.append(next)
+    result_list.reverse()
+    return result_list ",flatten_list,,Write a function to flatten a given nested list structure.,"def flatten_list(list1):
+    result_list = []
+    if not list1: return result_list
+    stack = [list(list1)]
+    while stack:
+        c_num = stack.pop()
+        next = c_num.pop()
+        if c_num: stack.append(c_num)
+        if isinstance(next, list):
+            if next: stack.append(list(next))
+        else: result_list.append(next)
+    result_list.reverse()
+    return result_list ",flatten_list,
+66,158,295,A4,boundary_shift,operator_replacement,Write a function to return the sum of all divisors of a number.,"def sum_div(number):
+    divisors = [1]
+    for i in range(2, number):
+        if (number % i)==0:
+            divisors.append(i)
+    return sum(divisors)",sum_div,,Write a function to return the sum of all divisors of a number.,"def sum_div(number):
+    divisors = [1]
+    for i in range(2, number):
+        if (number % i)==0:
+            divisors.append(i)
+    return sum(divisors)",sum_div,
+67,92,168,A4,boundary_shift,operator_replacement,Write a function to count the number of occurrences of a number in a given list.,"def frequency(a,x): 
+    count = 0  
+    for i in a: 
+      if i == x: 
+        count += 1
+
+    return count ",frequency,,Write a function to count the number of occurrences of a number in a given list.,"def frequency(a,x): 
+    count = 0  
+    for i in a: 
+      if i == x: 
+        count += 1
+
+    return count ",frequency,
+68,147,282,A4,boundary_shift,edge_case_omission,Write a function to subtract two lists element-wise.,"def sub_list(nums1,nums2):
+  result = map(lambda x, y: x - y, nums1, nums2)
+  return list(result)",sub_list,,Write a function to subtract two lists element-wise.,"def sub_list(nums1,nums2):
+  result = map(lambda x, y: x - y, nums1, nums2)
+  return list(result)",sub_list,
+69,49,102,A4,boundary_shift,edge_case_omission,Write a function to convert a snake case string to camel case string.,"def snake_to_camel(word):
+        import re
+        return ''.join(x.capitalize() or '_' for x in word.split('_'))",snake_to_camel,,Write a function to convert a snake case string to camel case string.,"def snake_to_camel(word):
+        import re
+        return ''.join(x.capitalize() or '_' for x in word.split('_'))",snake_to_camel,
+70,180,395,A4,boundary_shift,edge_case_omission,Write a python function to find the first non-repeated character in a given string.,"def first_non_repeating_character(str1):
+  char_order = []
+  ctr = {}
+  for c in str1:
+    if c in ctr:
+      ctr[c] += 1
+    else:
+      ctr[c] = 1 
+      char_order.append(c)
+  for c in char_order:
+    if ctr[c] == 1:
+      return c
+  return None",first_non_repeating_character,,Write a python function to find the first non-repeated character in a given string.,"def first_non_repeating_character(str1):
+  char_order = []
+  ctr = {}
+  for c in str1:
+    if c in ctr:
+      ctr[c] += 1
+    else:
+      ctr[c] = 1 
+      char_order.append(c)
+  for c in char_order:
+    if ctr[c] == 1:
+      return c
+  return None",first_non_repeating_character,
+71,17,66,A4,boundary_shift,edge_case_omission,Write a python function to count the number of positive numbers in a list.,"def pos_count(list):
+  pos_count= 0
+  for num in list: 
+    if num >= 0: 
+      pos_count += 1
+  return pos_count ",pos_count,,Write a python function to count the number of positive numbers in a list.,"def pos_count(list):
+  pos_count= 0
+  for num in list: 
+    if num >= 0: 
+      pos_count += 1
+  return pos_count ",pos_count,
+72,200,418,A4,operator_replacement,edge_case_omission,Write a python function to find the element of a list having maximum length.,"def Find_Max(lst): 
+    maxList = max((x) for x in lst) 
+    return maxList",Find_Max,,Write a python function to find the element of a list having maximum length.,"def Find_Max(lst): 
+    maxList = max((x) for x in lst) 
+    return maxList",Find_Max,
+73,169,309,A4,operator_replacement,edge_case_omission,Write a python function to find the maximum of two numbers.,"def maximum(a,b):   
+    if a >= b: 
+        return a 
+    else: 
+        return b ",maximum,,Write a python function to find the maximum of two numbers.,"def maximum(a,b):   
+    if a >= b: 
+        return a 
+    else: 
+        return b ",maximum,
+74,58,115,A4,operator_replacement,edge_case_omission,Write a function to check whether all dictionaries in a list are empty or not.,"def empty_dit(list1):
+ empty_dit=all(not d for d in list1)
+ return empty_dit",empty_dit,,Write a function to check whether all dictionaries in a list are empty or not.,"def empty_dit(list1):
+ empty_dit=all(not d for d in list1)
+ return empty_dit",empty_dit,

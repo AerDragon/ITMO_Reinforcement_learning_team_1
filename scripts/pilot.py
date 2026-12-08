@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ast
 import csv
+import copy
 import inspect
 import io
 import json
@@ -216,10 +217,20 @@ def _assert_parts(test: str) -> tuple[ast.Call, ast.expr]:
 
 
 def target_function(task: Mapping[str, Any]) -> str:
-    call, _ = _assert_parts(task["test_list"][0])
-    if not isinstance(call.func, ast.Name):
-        raise PilotError(f"Expected a named function for task {task['task_id']}")
-    return call.func.id
+    """Find the tested solution even when an assert wraps it in a helper."""
+    try:
+        call, _ = _assert_parts(task["test_list"][0])
+        if isinstance(call.func, ast.Name):
+            definitions = {
+                node.name
+                for node in ast.parse(task["code"]).body
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            }
+            if call.func.id in definitions:
+                return call.func.id
+    except PilotError:
+        pass
+    return task_target_function(task)
 
 
 def task_target_function(task: Mapping[str, Any]) -> str:
@@ -307,14 +318,17 @@ def generate_task_hardcode(task: Mapping[str, Any]) -> str:
         kwargs = ", ".join(f"{keyword.arg}={ast.unparse(keyword.value)}" for keyword in call.keywords)
         call_args = [ast.literal_eval(argument) for argument in call.args]
         call_kwargs = {keyword.arg: ast.literal_eval(keyword.value) for keyword in call.keywords}
+        # Preserve the input key before reference code mutates a list/dict in place.
+        bound = inspect.signature(namespace[function_name]).bind(
+            *copy.deepcopy(call_args), **copy.deepcopy(call_kwargs)
+        )
+        bound.apply_defaults()
+        canonical_args = tuple(copy.deepcopy(bound.arguments[name]) for name in parameter_names)
         try:
-            answer = namespace[function_name](*call_args, **call_kwargs)
+            answer = namespace[function_name](*copy.deepcopy(call_args), **copy.deepcopy(call_kwargs))
         except Exception as error:
             raise PilotError(f"Reference call failed for task {task['task_id']}: {error}") from error
-        bound = inspect.signature(namespace[function_name]).bind(*call_args, **call_kwargs)
-        bound.apply_defaults()
-        canonical_args = tuple(bound.arguments[name] for name in parameter_names)
-        lines.append(f"        ({canonical_args!r}, {answer!r}),")
+        lines.append(f"        ({canonical_args!r}, {copy.deepcopy(answer)!r}),")
     lines.extend(
         [
             "    ]",
@@ -478,6 +492,19 @@ def _sandbox_command(harness: Path) -> list[str]:
     return command
 
 
+def _sandbox_status(return_code: int) -> str:
+    """Map the harness/bwrap exit code to candidate or infrastructure status."""
+    if return_code == 0:
+        return "pass"
+    if return_code == 2:
+        return "assertion_failed"
+    # Bubblewrap forwards resource-limit signals from the child as 128 + signal
+    # (for example 137 for SIGKILL after RLIMIT_CPU); these are candidate errors.
+    if return_code == 3 or return_code < 0 or return_code >= 128:
+        return "runtime_error"
+    return "sandbox_error"
+
+
 def run_in_sandbox(source: str, tests: str) -> SandboxResult:
     if shutil.which("bwrap") is None:
         return SandboxResult("sandbox_error", None, "", "bwrap is required", False)
@@ -518,14 +545,7 @@ def run_in_sandbox(source: str, tests: str) -> SandboxResult:
                     return_code = None
                     status = "timeout"
                 else:
-                    if return_code == 0:
-                        status = "pass"
-                    elif return_code == 2:
-                        status = "assertion_failed"
-                    elif return_code == 3 or return_code < 0:
-                        status = "runtime_error"
-                    else:
-                        status = "sandbox_error"
+                    status = _sandbox_status(return_code)
         except OSError as error:
             return SandboxResult("sandbox_error", None, "", str(error), False)
 

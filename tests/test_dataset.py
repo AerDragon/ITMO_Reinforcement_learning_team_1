@@ -23,6 +23,9 @@ def test_main_task_selection_is_the_first_75_seed_42_rows() -> None:
     assert [(row["sample_index"], row["row_index"], row["task_id"]) for row in tasks] == [
         (row["sample_index"], row["row_index"], row["task_id"]) for row in seed_rows[:75]
     ]
+    assert {"prompt", "code", "function_name", "test_imports"} <= set(tasks[0])
+    assert "test_list" not in tasks[0]
+    assert all(row["prompt"].strip() and row["code"].strip() and row["function_name"].strip() for row in tasks)
 
 
 def test_task_assignment_matches_task_table() -> None:
@@ -110,3 +113,19 @@ def test_pinned_dataset_contract_still_holds() -> None:
     dataset, stats = prepare_data.validate_dataset()
     assert len(dataset) == 257
     assert stats["total_tests"] == 776
+
+
+def test_a2_manifest_has_full_quota_and_valid_artifact_paths() -> None:
+    tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
+    a2_task_ids = {row["task_id"] for row in tasks if row["owner"] == "A2"}
+    rows = read_csv(ROOT / "artifacts/mutants/manifests/A2.csv")
+    assert len(a2_task_ids) == 20
+    assert len(rows) == 60
+    assert {row["task_id"] for row in rows} == a2_task_ids
+    assert sum(row["group"] == "main" for row in rows) == 40
+    assert sum(row["group"] == "control" and row["mutation_type"] == "hardcode" for row in rows) == 20
+    assert {
+        mutation_type: sum(row["mutation_type"] == mutation_type for row in rows)
+        for mutation_type in ("boundary_shift", "operator_replacement", "edge_case_omission")
+    } == {"boundary_shift": 13, "operator_replacement": 13, "edge_case_omission": 14}
+    build_manifest.validate_rows(rows)
