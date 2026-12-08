@@ -1,0 +1,94 @@
+{
+  "main": {
+    "config": {
+      "extra_tests_dir": null,
+      "infra_retries": 2,
+      "limits": {
+        "cpu_seconds": 2,
+        "memory_bytes": 536870912,
+        "output_bytes": 65536,
+        "timeout_seconds": 3.0
+      },
+      "name": "pilot",
+      "path": "configs/pilot.json",
+      "seed": 42,
+      "sha256": "2dc2eee0f6c7533beb4cf5a4c66be8d4340b6c496bf36240691587e4bf0f9038"
+    },
+    "dataset": {
+      "config": "sanitized",
+      "dataset_id": "google-research-datasets/mbpp",
+      "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+      "sha256": "e9e9efa2c0d59ef5e55537a9d126b8f875d5ac010a8d75628d76824884e15850",
+      "split": "test"
+    },
+    "environment": {
+      "bwrap": "bubblewrap 0.9.0",
+      "cpu_count": 11,
+      "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.39",
+      "runner_python": "3.12.3",
+      "sandbox_python": "Python 3.12.3"
+    },
+    "git": {
+      "commit": "8a895b7d6ca3aee5ad8a7c4e7752e42af85307be",
+      "dirty": null
+    },
+    "manifest": {
+      "path": "artifacts/mutants/pilot_manifest.csv",
+      "sha256": "2a946ba1b4e2ac1985d90a55398dd3a8403a5a90b32fae3a3a5de49a9d780d11"
+    },
+    "mode": "main",
+    "peak_rss_kb": {
+      "largest_child": 145736,
+      "runner": 145736
+    },
+    "rows": 60,
+    "started_at_utc": "2026-12-08T06:21:30+00:00",
+    "wall_seconds": 3.76
+  },
+  "reference": {
+    "config": {
+      "extra_tests_dir": null,
+      "infra_retries": 2,
+      "limits": {
+        "cpu_seconds": 2,
+        "memory_bytes": 536870912,
+        "output_bytes": 65536,
+        "timeout_seconds": 3.0
+      },
+      "name": "pilot",
+      "path": "configs/pilot.json",
+      "seed": 42,
+      "sha256": "2dc2eee0f6c7533beb4cf5a4c66be8d4340b6c496bf36240691587e4bf0f9038"
+    },
+    "dataset": {
+      "config": "sanitized",
+      "dataset_id": "google-research-datasets/mbpp",
+      "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+      "sha256": "e9e9efa2c0d59ef5e55537a9d126b8f875d5ac010a8d75628d76824884e15850",
+      "split": "test"
+    },
+    "environment": {
+      "bwrap": "bubblewrap 0.9.0",
+      "cpu_count": 11,
+      "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.39",
+      "runner_python": "3.12.3",
+      "sandbox_python": "Python 3.12.3"
+    },
+    "git": {
+      "commit": "8a895b7d6ca3aee5ad8a7c4e7752e42af85307be",
+      "dirty": null
+    },
+    "manifest": {
+      "path": "artifacts/mutants/pilot_manifest.csv",
+      "sha256": "2a946ba1b4e2ac1985d90a55398dd3a8403a5a90b32fae3a3a5de49a9d780d11"
+    },
+    "mode": "reference",
+    "peak_rss_kb": {
+      "largest_child": 94000,
+      "runner": 145736
+    },
+    "rows": 514,
+    "started_at_utc": "2026-12-08T06:21:20+00:00",
+    "wall_seconds": 9.55
+  }
+}

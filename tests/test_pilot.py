@@ -9,6 +9,7 @@ import pytest
 from scripts import pilot
 
 
+@pytest.mark.sandbox
 def test_sandbox_classifies_pass_assertion_and_runtime_error() -> None:
     passed = pilot.run_in_sandbox("def value(): return 1", "assert value() == 1")
     assertion = pilot.run_in_sandbox("def value(): return 1", "assert value() == 2")
@@ -19,11 +20,13 @@ def test_sandbox_classifies_pass_assertion_and_runtime_error() -> None:
     assert runtime.status == "runtime_error"
 
 
+@pytest.mark.sandbox
 def test_sandbox_enforces_wall_timeout() -> None:
     result = pilot.run_in_sandbox("import time\ndef wait(): time.sleep(10)", "wait()")
     assert result.status == "timeout"
 
 
+@pytest.mark.sandbox
 def test_sandbox_blocks_network_and_project_files() -> None:
     network_source = """
 import socket
@@ -42,6 +45,7 @@ def network_is_blocked():
     assert pilot.run_in_sandbox(filesystem_source, "assert project_is_hidden()").status == "pass"
 
 
+@pytest.mark.sandbox
 def test_sandbox_caps_output() -> None:
     result = pilot.run_in_sandbox(
         'print("x" * 100000)\ndef value(): return 1',
