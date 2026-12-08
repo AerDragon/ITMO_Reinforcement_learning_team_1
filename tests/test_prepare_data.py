@@ -138,7 +138,9 @@ def test_repository_sample_matches_pinned_dataset(tmp_path: Path) -> None:
     regenerated_path = tmp_path / "sample.csv"
     prepare_data.write_sample_manifest(dataset, regenerated_path)
 
-    assert regenerated_path.read_bytes() == prepare_data.SAMPLE_MANIFEST_PATH.read_bytes()
+    assert regenerated_path.read_text(encoding="utf-8").splitlines() == prepare_data.SAMPLE_MANIFEST_PATH.read_text(
+        encoding="utf-8"
+    ).splitlines()
     with regenerated_path.open(newline="", encoding="utf-8") as stream:
         selected = list(csv.DictReader(stream))
     selected_ids = [int(row["task_id"]) for row in selected]

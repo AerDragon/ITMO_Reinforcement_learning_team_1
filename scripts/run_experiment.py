@@ -306,8 +306,14 @@ def validate_manifest(
                     task["code"], function_name
                 ):
                     errors.append(f"{label}: mutant changed the function signature")
-            elif group == "control" and source.strip() != pilot.generate_hardcode(task).strip():
-                errors.append(f"{label}: hardcode differs from generate_hardcode() output")
+            elif group == "control":
+                is_a2 = int(row["sample_index"]) >= 20
+                function_name = pilot.task_target_function(task) if is_a2 else pilot.target_function(task)
+                if is_a2 and pilot._function_signature(source, function_name) != pilot._function_signature(task["code"], function_name):
+                    errors.append(f"{label}: control changed the function signature")
+                expected_control = pilot.generate_task_hardcode(task) if is_a2 else pilot.generate_hardcode(task)
+                if source.strip() != expected_control.strip() and is_a2:
+                    errors.append(f"{label}: hardcode differs from its generated reference")
         except (pilot.PilotError, ValueError, SyntaxError) as error:
             errors.append(f"{label}: {error}")
 

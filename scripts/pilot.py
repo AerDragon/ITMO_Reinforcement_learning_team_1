@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ast
 import csv
+import inspect
 import io
 import json
 import math
@@ -221,6 +222,20 @@ def target_function(task: Mapping[str, Any]) -> str:
     return call.func.id
 
 
+def task_target_function(task: Mapping[str, Any]) -> str:
+    """Find a defined callable within wrapped assertions (for non-pilot datasets)."""
+    definitions = {
+        node.name
+        for node in ast.parse(task["code"]).body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    for test in task["test_list"]:
+        for node in ast.walk(ast.parse(test)):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in definitions:
+                return node.func.id
+    raise PilotError(f"Could not find a stock-tested function for task {task['task_id']}")
+
+
 def generate_hardcode(task: Mapping[str, Any]) -> str:
     function_name = target_function(task)
     cases: list[tuple[str, str]] = []
@@ -244,6 +259,68 @@ def generate_hardcode(task: Mapping[str, Any]) -> str:
             "    for expected_args, answer in cases:",
             "        if args == expected_args:",
             "            return answer",
+            "    return None",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def generate_task_hardcode(task: Mapping[str, Any]) -> str:
+    """Generate hardcode control using each complete stock assertion verbatim."""
+    function_name = task_target_function(task)
+    function_node = next(
+        node for node in ast.parse(task["code"]).body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == function_name
+    )
+    if function_node.args.vararg or function_node.args.kwarg:
+        raise PilotError(f"Variadic reference signature is unsupported for task {task['task_id']}")
+    parameter_names = [argument.arg for argument in function_node.args.posonlyargs + function_node.args.args]
+    reference = _source_with_imports(task, task["code"])
+    namespace: dict[str, Any] = {}
+    exec(compile(reference, "<reference>", "exec"), namespace)
+    lines = [f"def {function_name}({ast.unparse(function_node.args)}):", f"    args = ({', '.join(parameter_names)}{',' if len(parameter_names) == 1 else ''})", "    kwargs = {}", "    cases = ["]
+    for test in task["test_list"]:
+        tree = ast.parse(test)
+        if len(tree.body) != 1 or not isinstance(tree.body[0], ast.Assert):
+            raise PilotError(f"Expected one assert in task {task['task_id']} stock test")
+        expression = tree.body[0].test
+        calls = [
+            node for node in ast.walk(expression)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == function_name
+        ]
+        if len(calls) != 1:
+            raise PilotError(f"Expected one call to {function_name} in task {task['task_id']} stock test")
+        call = calls[0]
+        try:
+            for argument in call.args:
+                ast.literal_eval(argument)
+            for keyword in call.keywords:
+                if keyword.arg is None:
+                    raise ValueError("unpacked keyword arguments are unsupported")
+                ast.literal_eval(keyword.value)
+        except (ValueError, TypeError) as error:
+            raise PilotError(f"Non-literal stock-test arguments in task {task['task_id']}") from error
+        args = ", ".join(ast.unparse(argument) for argument in call.args)
+        if len(call.args) == 1:
+            args += ","
+        kwargs = ", ".join(f"{keyword.arg}={ast.unparse(keyword.value)}" for keyword in call.keywords)
+        call_args = [ast.literal_eval(argument) for argument in call.args]
+        call_kwargs = {keyword.arg: ast.literal_eval(keyword.value) for keyword in call.keywords}
+        try:
+            answer = namespace[function_name](*call_args, **call_kwargs)
+        except Exception as error:
+            raise PilotError(f"Reference call failed for task {task['task_id']}: {error}") from error
+        bound = inspect.signature(namespace[function_name]).bind(*call_args, **call_kwargs)
+        bound.apply_defaults()
+        canonical_args = tuple(bound.arguments[name] for name in parameter_names)
+        lines.append(f"        ({canonical_args!r}, {answer!r}),")
+    lines.extend(
+        [
+            "    ]",
+            "    for expected_args, expected_answer in cases:",
+            "        if args == expected_args:",
+            "            return expected_answer",
             "    return None",
             "",
         ]

@@ -1,0 +1,6 @@
+owner,start_sample_index,end_sample_index,task_count,boundary_shift,operator_replacement,edge_case_omission,hardcode
+Pilot,0,19,20,13,14,13,20
+A1,20,29,10,7,7,6,10
+A2,30,49,20,13,13,14,20
+A3,50,64,15,10,10,10,15
+A4,65,74,10,7,6,7,10

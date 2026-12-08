@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+import pytest
+
+from scripts import build_manifest, prepare_data
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+
+def test_main_task_selection_is_the_first_75_seed_42_rows() -> None:
+    seed_rows = read_csv(ROOT / "data/manifests/sample_seed_42.csv")
+    tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
+    assert len(tasks) == 75
+    assert [int(row["sample_index"]) for row in tasks] == list(range(75))
+    assert [(row["sample_index"], row["row_index"], row["task_id"]) for row in tasks] == [
+        (row["sample_index"], row["row_index"], row["task_id"]) for row in seed_rows[:75]
+    ]
+
+
+def test_task_assignment_matches_task_table() -> None:
+    assignments = read_csv(ROOT / "data/manifests/task_assignment.csv")
+    tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
+    assert [(row["owner"], int(row["start_sample_index"]), int(row["end_sample_index"])) for row in assignments] == [
+        ("Pilot", 0, 19), ("A1", 20, 29), ("A2", 30, 49), ("A3", 50, 64), ("A4", 65, 74)
+    ]
+    for row in tasks:
+        assignment = next(item for item in assignments if item["owner"] == row["owner"])
+        assert int(assignment["start_sample_index"]) <= int(row["sample_index"]) <= int(assignment["end_sample_index"])
+
+
+def test_each_task_has_two_distinct_types_and_owner_quotas_hold() -> None:
+    tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
+    type_fields = ("assigned_main_type_1", "assigned_main_type_2")
+    main_types = {"boundary_shift", "operator_replacement", "edge_case_omission"}
+    for row in tasks:
+        assert row[type_fields[0]] != row[type_fields[1]]
+        assert {row[type_fields[0]], row[type_fields[1]]} <= main_types
+
+    assignments = read_csv(ROOT / "data/manifests/task_assignment.csv")
+    for assignment in assignments:
+        owned = [row for row in tasks if row["owner"] == assignment["owner"]]
+        observed = {
+            mutation_type: sum(row[field] == mutation_type for row in owned for field in type_fields)
+            for mutation_type in main_types
+        }
+        assert sum(observed.values()) == 2 * int(assignment["task_count"])
+        assert observed == {
+                "boundary_shift": int(assignment["boundary_shift"]),
+                "operator_replacement": int(assignment["operator_replacement"]),
+                "edge_case_omission": int(assignment["edge_case_omission"]),
+        }
+
+
+def test_manifest_builder_rejects_duplicate_ids(tmp_path: Path) -> None:
+    path = tmp_path / "duplicate.csv"
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=build_manifest.FIELDS)
+        writer.writeheader()
+        row = dict.fromkeys(build_manifest.FIELDS, "x")
+        row.update(mutation_id="same", sample_index="0", task_id="1", group="main", mutation_type="boundary_shift")
+        writer.writerow(row)
+        writer.writerow(row)
+    with pytest.raises(build_manifest.ManifestError, match="Duplicate mutation_id"):
+        build_manifest.read_rows([path])
+
+
+def test_manifest_builder_refuses_missing_artifact_sources(tmp_path: Path) -> None:
+    missing = tmp_path / "missing.csv"
+    with pytest.raises(build_manifest.ManifestError, match="Missing source manifest"):
+        build_manifest.read_rows([missing])
+
+
+def test_manifest_validator_requires_two_main_types_and_one_control() -> None:
+    rows = [
+        {"mutation_id": "m1", "sample_index": "0", "task_id": "1", "group": "main", "mutation_type": "boundary_shift", "code_path": "artifacts/mutants/pilot_manifest.csv", "counterexample_path": "artifacts/mutants/pilot_manifest.csv"},
+        {"mutation_id": "m2", "sample_index": "0", "task_id": "1", "group": "main", "mutation_type": "boundary_shift", "code_path": "artifacts/mutants/pilot_manifest.csv", "counterexample_path": "artifacts/mutants/pilot_manifest.csv"},
+        {"mutation_id": "c", "sample_index": "0", "task_id": "1", "group": "control", "mutation_type": "hardcode", "code_path": "artifacts/mutants/pilot_manifest.csv", "counterexample_path": "artifacts/mutants/pilot_manifest.csv"},
+    ]
+    with pytest.raises(build_manifest.ManifestError, match="two different main"):
+        build_manifest.validate_rows(rows)
+
+
+def test_manifest_builder_enforces_task_pairs_and_coverage() -> None:
+    tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
+    rows = []
+    for task in tasks:
+        for mutation_type in (task["assigned_main_type_1"], task["assigned_main_type_2"]):
+            rows.append({"task_id": task["task_id"], "group": "main", "mutation_type": mutation_type})
+        rows.append({"task_id": task["task_id"], "group": "control", "mutation_type": "hardcode"})
+    build_manifest.validate_main_assignments(rows)
+
+    broken = [dict(row) for row in rows]
+    broken[0]["mutation_type"] = "edge_case_omission"
+    with pytest.raises(build_manifest.ManifestError, match="do not match assigned pair"):
+        build_manifest.validate_main_assignments(broken)
+
+    with pytest.raises(build_manifest.ManifestError, match="coverage"):
+        build_manifest.validate_main_assignments(rows[:-3])
+
+
+def test_pinned_dataset_contract_still_holds() -> None:
+    dataset, stats = prepare_data.validate_dataset()
+    assert len(dataset) == 257
+    assert stats["total_tests"] == 776
