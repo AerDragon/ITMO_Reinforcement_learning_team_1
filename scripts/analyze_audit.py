@@ -165,7 +165,15 @@ def analyze(slice_path: Path, annotations_path: Path, scorer_path: Path, baselin
             "core_human_label": "At least three of four votes for the same binary label.",
             "unsure": "Retained as a nominal category for agreement and in the voting denominator.",
             "second": "One rater per object. Binary labels are analyzed as lower-confidence single judgments.",
-            "baseline": "Comparison uses the verdicts saved in the supplied baseline CSV.",
+            "baseline": "Runs expressions from the examples without checking their returned values. The saved verdicts were reproduced by scripts/reproduce_baseline.py.",
+        },
+        "slice_design": {
+            "source": "52 MBPP sanitized/test tasks at sample positions 20–71, selected to expose known failure modes",
+            "design_key": "audit/design_key.jsonl",
+            "intentionally_incorrect": 19,
+            "reference_defects": 7,
+            "incorrect_passing_tests_by_design": 20,
+            "limitation": "The slice is intentionally enriched with difficult cases and does not estimate reliability in ordinary conditions. Annotators may have seen stock tests of overlapping tasks.",
         },
         "sample": {
             "objects": len(groups), "annotations": len(annotations), "annotators": raters,
