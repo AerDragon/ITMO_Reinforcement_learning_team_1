@@ -1,0 +1,28 @@
+{
+  "name": "pilot",
+  "manifest": "artifacts/mutants/pilot_manifest.csv",
+  "sample_manifest": "data/manifests/sample_seed_42.csv",
+  "seed": 42,
+  "expected": {
+    "tasks": 20,
+    "main": 40,
+    "control": 20,
+    "main_per_task": 2,
+    "control_per_task": 1
+  },
+  "limits": {
+    "timeout_seconds": 3.0,
+    "cpu_seconds": 2,
+    "memory_bytes": 536870912,
+    "output_bytes": 65536
+  },
+  "infra_retries": 2,
+  "extra_tests_dir": null,
+  "outputs": {
+    "main_runs": "artifacts/results/runner_example/main_runs.csv",
+    "task_properties": "artifacts/results/runner_example/main_task_properties.csv",
+    "reference_runs": "artifacts/results/runner_example/reference_runs.csv",
+    "metadata": "artifacts/results/runner_example/main_run_metadata.json",
+    "summary": "artifacts/results/runner_example/main_run_summary.json"
+  }
+}
