@@ -10,7 +10,6 @@ import copy
 import inspect
 import io
 import json
-import math
 import os
 import resource
 import shutil
@@ -24,8 +23,10 @@ from typing import Any, Iterable, Mapping, Sequence
 
 try:
     from scripts import prepare_data
+    from scripts.analysis_stats import wilson_interval
 except ModuleNotFoundError:  # Direct execution: python scripts/pilot.py
     import prepare_data
+    from analysis_stats import wilson_interval
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -653,16 +654,6 @@ def _answer_category(task: Mapping[str, Any]) -> tuple[str, str]:
     else:
         category = "other"
     return exact, category
-
-
-def wilson_interval(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:
-    if total == 0:
-        return (0.0, 0.0)
-    proportion = successes / total
-    denominator = 1 + z * z / total
-    center = (proportion + z * z / (2 * total)) / denominator
-    margin = z * math.sqrt(proportion * (1 - proportion) / total + z * z / (4 * total * total)) / denominator
-    return (center - margin, center + margin)
 
 
 def _rate(rows: Sequence[Mapping[str, str]]) -> dict[str, Any]:

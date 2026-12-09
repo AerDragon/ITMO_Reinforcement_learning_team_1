@@ -1,0 +1,212 @@
+{
+  "experiment": "pilot",
+  "inputs": {
+    "runs": {
+      "file": "pilot_runs.csv",
+      "sha256": "6359313eeaa7a7289635dc4bc83be77c4f87e825572ad4f9e06a887facbd5b13"
+    },
+    "task_properties": {
+      "file": "pilot_task_properties.csv",
+      "sha256": "75b7a0a2545579640ad922dedbec9ef7d3e60a13b9701bef9c44e344b9a1801c"
+    }
+  },
+  "sample": {
+    "tasks_with_properties": 20,
+    "mutation_rows": 60,
+    "excluded_mutations": 0,
+    "exclusion_reason_counts": {}
+  },
+  "main_false_passes": {
+    "count": 13,
+    "n": 40,
+    "value": 0.325,
+    "wilson_95": [
+      0.200845022317827,
+      0.47982253810122333
+    ],
+    "undefined_reason": null,
+    "tasks": 20,
+    "small_group": false,
+    "task_bootstrap": {
+      "unit": "task",
+      "tasks": 20,
+      "interval_95": [
+        0.2,
+        0.45
+      ],
+      "seed": 42,
+      "resamples": 10000,
+      "defined_resamples": 10000,
+      "undefined_reason": null
+    }
+  },
+  "hardcode_false_passes": {
+    "count": 20,
+    "n": 20,
+    "value": 1.0,
+    "wilson_95": [
+      0.8388748419471806,
+      1.0
+    ],
+    "undefined_reason": null,
+    "tasks": 20,
+    "small_group": false
+  },
+  "reference_false_rejections": {
+    "count": 0,
+    "n": 20,
+    "value": 0.0,
+    "wilson_95": [
+      0.0,
+      0.16112515805281938
+    ],
+    "undefined_reason": null,
+    "infrastructure_exclusions": []
+  },
+  "stub_acceptances": {
+    "value": null,
+    "undefined_reason": "pilot runs do not include stubs"
+  },
+  "alternative_false_rejections": {
+    "value": null,
+    "undefined_reason": "pilot runs do not include validated alternatives"
+  },
+  "groups": {
+    "mutation_type": {
+      "boundary_shift": {
+        "count": 3,
+        "n": 13,
+        "value": 0.23076923076923078,
+        "wilson_95": [
+          0.08179528718498569,
+          0.5025637594672749
+        ],
+        "undefined_reason": null,
+        "tasks": 13,
+        "small_group": false
+      },
+      "operator_replacement": {
+        "count": 0,
+        "n": 14,
+        "value": 0.0,
+        "wilson_95": [
+          1.3877787807814457e-17,
+          0.2153108027376358
+        ],
+        "undefined_reason": null,
+        "tasks": 14,
+        "small_group": false
+      },
+      "edge_case_omission": {
+        "count": 10,
+        "n": 13,
+        "value": 0.7692307692307693,
+        "wilson_95": [
+          0.49743624053272495,
+          0.9182047128150143
+        ],
+        "undefined_reason": null,
+        "tasks": 13,
+        "small_group": false
+      }
+    },
+    "answer_category": {
+      "bool": {
+        "count": 7,
+        "n": 16,
+        "value": 0.4375,
+        "wilson_95": [
+          0.23098652405492354,
+          0.6682144360118811
+        ],
+        "undefined_reason": null,
+        "tasks": 8,
+        "small_group": false
+      },
+      "int": {
+        "count": 2,
+        "n": 12,
+        "value": 0.16666666666666666,
+        "wilson_95": [
+          0.04696514218385378,
+          0.4480308622529734
+        ],
+        "undefined_reason": null,
+        "tasks": 6,
+        "small_group": false
+      },
+      "list/tuple": {
+        "count": 1,
+        "n": 6,
+        "value": 0.16666666666666666,
+        "wilson_95": [
+          0.030053369748306635,
+          0.5635028221864702
+        ],
+        "undefined_reason": null,
+        "tasks": 3,
+        "small_group": true
+      },
+      "other": {
+        "count": 2,
+        "n": 4,
+        "value": 0.5,
+        "wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ],
+        "undefined_reason": null,
+        "tasks": 2,
+        "small_group": true
+      },
+      "str": {
+        "count": 1,
+        "n": 2,
+        "value": 0.5,
+        "wilson_95": [
+          0.09453120573423074,
+          0.9054687942657693
+        ],
+        "undefined_reason": null,
+        "tasks": 1,
+        "small_group": true
+      }
+    },
+    "has_edge_test": {
+      "true": {
+        "count": 3,
+        "n": 4,
+        "value": 0.75,
+        "wilson_95": [
+          0.30064184258240184,
+          0.9544127391902995
+        ],
+        "undefined_reason": null,
+        "tasks": 2,
+        "small_group": true
+      },
+      "false": {
+        "count": 10,
+        "n": 36,
+        "value": 0.2777777777777778,
+        "wilson_95": [
+          0.1584833794013461,
+          0.43992489997397105
+        ],
+        "undefined_reason": null,
+        "tasks": 18,
+        "small_group": false
+      }
+    }
+  },
+  "small_group_below": 10,
+  "criterion": {
+    "threshold": 0.05,
+    "minimum_main_mutants": 150,
+    "wilson_lower_bound": 0.200845022317827,
+    "applicable": false,
+    "met": null,
+    "reason": "the final criterion is evaluated on the main experiment"
+  },
+  "excluded_mutations": {}
+}
