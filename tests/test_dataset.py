@@ -15,13 +15,24 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream))
 
 
-def test_main_task_selection_is_the_first_75_seed_42_rows() -> None:
+def test_main_task_selection_follows_seed_and_recorded_replacements() -> None:
     seed_rows = read_csv(ROOT / "data/manifests/sample_seed_42.csv")
     tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
     assert len(tasks) == 75
-    assert [int(row["sample_index"]) for row in tasks] == list(range(75))
+    replacements = read_csv(ROOT / "data/manifests/task_replacements.csv")
+    indexes = set(range(75))
+    for replacement in replacements:
+        old_index = int(replacement["old_sample_index"])
+        new_index = int(replacement["new_sample_index"])
+        assert seed_rows[old_index]["task_id"] == replacement["old_task_id"]
+        assert seed_rows[new_index]["task_id"] == replacement["new_task_id"]
+        assert replacement["reason"].strip()
+        indexes.remove(old_index)
+        indexes.add(new_index)
+    assert [int(row["sample_index"]) for row in tasks] == sorted(indexes)
     assert [(row["sample_index"], row["row_index"], row["task_id"]) for row in tasks] == [
-        (row["sample_index"], row["row_index"], row["task_id"]) for row in seed_rows[:75]
+        (seed_rows[index]["sample_index"], seed_rows[index]["row_index"], seed_rows[index]["task_id"])
+        for index in sorted(indexes)
     ]
     assert {"prompt", "code", "function_name", "test_imports"} <= set(tasks[0])
     assert "test_list" not in tasks[0]
@@ -32,7 +43,7 @@ def test_task_assignment_matches_task_table() -> None:
     assignments = read_csv(ROOT / "data/manifests/task_assignment.csv")
     tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
     assert [(row["owner"], int(row["start_sample_index"]), int(row["end_sample_index"])) for row in assignments] == [
-        ("Pilot", 0, 19), ("A1", 20, 29), ("A2", 30, 49), ("A3", 50, 64), ("A4", 65, 74)
+        ("Pilot", 0, 19), ("A1", 20, 29), ("A2", 30, 49), ("A3", 50, 75), ("A4", 65, 74)
     ]
     for row in tasks:
         assignment = next(item for item in assignments if item["owner"] == row["owner"])

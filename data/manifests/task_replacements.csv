@@ -1,0 +1,2 @@
+owner,old_sample_index,old_task_id,new_sample_index,new_task_id,reason
+A3,58,248,75,133,Task 248 reference calculates the harmonic sum through n while the prompt asks for n-1; use the next unused task in the fixed sample.
