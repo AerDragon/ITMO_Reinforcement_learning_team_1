@@ -85,7 +85,7 @@ def plot(audit: dict, experiment: dict, output_dir: Path) -> None:
         "has_edge_test": "Ложные пропуски и краевые тесты",
         "answer_category": "Ложные пропуски по типу ответа",
     }
-    experiment_name = {"pilot": "Пилот", "main": "Основной эксперимент"}[experiment["experiment"]]
+    experiment_name = {"pilot": "Пилот", "preliminary": "Предварительный прогон", "main": "Основной эксперимент"}[experiment["experiment"]]
     output_dir.mkdir(parents=True, exist_ok=True)
     rate_figure(
         output_dir / "audit_scorer_vs_baseline.svg", "Оценщик и baseline на человеческой разметке",
@@ -110,8 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         audit = json.loads(args.audit_metrics.read_text(encoding="utf-8"))
         experiment = json.loads(args.experiment_metrics.read_text(encoding="utf-8"))
         default_dir = PROJECT_ROOT / "artifacts" / "figures"
-        if experiment["experiment"] == "pilot":
-            default_dir /= "pilot"
+        if experiment["experiment"] in {"pilot", "preliminary"}:
+            default_dir /= experiment["experiment"]
         plot(audit, experiment, args.output_dir or default_dir)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")

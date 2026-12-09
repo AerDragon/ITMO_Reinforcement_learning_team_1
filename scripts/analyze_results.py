@@ -253,7 +253,7 @@ def analyze_main(runs_path: Path, properties_path: Path, references_path: Path, 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--experiment", choices=("pilot", "main"), default="pilot")
+    parser.add_argument("--experiment", choices=("pilot", "preliminary", "main"), default="pilot")
     parser.add_argument("--runs", type=Path, default=RESULTS_ROOT / "pilot_runs.csv")
     parser.add_argument("--task-properties", type=Path, default=RESULTS_ROOT / "pilot_task_properties.csv")
     parser.add_argument("--reference-runs", type=Path)
@@ -261,15 +261,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, default=RESULTS_ROOT)
     args = parser.parse_args(argv)
     try:
-        if args.experiment == "main":
+        if args.experiment in {"main", "preliminary"}:
             if not args.reference_runs or not args.metadata or args.runs.name == "pilot_runs.csv":
                 raise ValueError("main analysis requires explicit runs, reference runs and metadata")
             report = analyze_main(args.runs, args.task_properties, args.reference_runs, args.metadata)
+            if args.experiment == "preliminary":
+                report["experiment"] = "preliminary"
+                report["criterion"].update({
+                    "applicable": False,
+                    "met": None,
+                    "reason": "the final experiment requires all assigned datasets",
+                })
         else:
             report = analyze_pilot(args.runs, args.task_properties)
         rows = group_rows(report)
         write_json(args.output_dir / f"{args.experiment}_metrics.json", report)
-        group_name = "pilot_group_metrics.csv" if args.experiment == "pilot" else "group_metrics.csv"
+        group_name = f"{args.experiment}_group_metrics.csv" if args.experiment != "main" else "group_metrics.csv"
         write_csv(args.output_dir / group_name, list(rows[0]), rows)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")

@@ -89,3 +89,16 @@ def test_main_analysis_uses_full_reference_run():
     assert (report["reference_false_rejections"]["count"], report["reference_false_rejections"]["n"]) == (0, 257)
     assert (report["stub_acceptances"]["count"], report["stub_acceptances"]["n"]) == (0, 257)
     assert report["criterion"]["applicable"] is False
+
+
+def test_preliminary_output_cannot_be_mistaken_for_final(tmp_path):
+    example = RESULTS_ROOT / "runner_example"
+    main(["--experiment", "preliminary", "--runs", str(example / "main_runs.csv"),
+          "--task-properties", str(example / "main_task_properties.csv"),
+          "--reference-runs", str(example / "reference_runs.csv"),
+          "--metadata", str(example / "main_run_metadata.json"), "--output-dir", str(tmp_path)])
+    report = json.loads((tmp_path / "preliminary_metrics.json").read_text())
+    assert report["experiment"] == "preliminary"
+    assert report["criterion"]["applicable"] is False
+    assert report["criterion"]["met"] is None
+    assert not (tmp_path / "main_metrics.json").exists()
