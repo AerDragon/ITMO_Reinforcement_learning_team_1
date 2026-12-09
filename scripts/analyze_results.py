@@ -36,7 +36,7 @@ THRESHOLD = 0.05
 class TaskProperties:
     sample_index: int
     answer_category: str
-    has_edge_test: bool
+    has_edge_test: bool | None
 
 
 @dataclass(frozen=True)
@@ -53,13 +53,15 @@ def load_properties(path: Path) -> dict[int, TaskProperties]:
     for row in read_csv(path, PROPERTY_FIELDS):
         task_id = int(row["task_id"])
         index = int(row["sample_index"])
-        edge_count = int(row["edge_test_count"])
+        edge_count = int(row["edge_test_count"]) if row["edge_test_count"] else None
         edge_flag = BOOL_VALUES.get(row["has_edge_test"])
         if task_id in properties or index in sample_indexes:
             raise ValueError(f"{path}: duplicate task ID or sample index for task {task_id}")
-        if not row["answer_category"] or edge_count < 0 or edge_flag != (edge_count > 0):
+        unknown_edge = edge_count is None and not row["has_edge_test"]
+        valid_edge = edge_count is not None and edge_count >= 0 and edge_flag is not None and edge_flag == (edge_count > 0)
+        if not row["answer_category"] or not (unknown_edge or valid_edge):
             raise ValueError(f"{path}: invalid answer category or edge-test fields for task {task_id}")
-        properties[task_id] = TaskProperties(index, row["answer_category"], edge_count > 0)
+        properties[task_id] = TaskProperties(index, row["answer_category"], edge_flag)
         sample_indexes.add(index)
     return properties
 
@@ -143,6 +145,9 @@ def analyze_pilot(runs_path: Path, properties_path: Path) -> dict:
     main = [run for run in runs if run.group == "main"]
     hardcode = [run for run in runs if run.group == "control"]
     categories = sorted({item.answer_category for item in properties.values()})
+    edge_groups = list(BOOL_VALUES.items())
+    if any(item.has_edge_test is None for item in properties.values()):
+        edge_groups.append(("unknown", None))
     groups = {
         "mutation_type": {kind: false_pass_rate([run for run in main if run.mutation_type == kind]) for kind in MAIN_TYPES},
         "answer_category": {
@@ -151,7 +156,7 @@ def analyze_pilot(runs_path: Path, properties_path: Path) -> dict:
         },
         "has_edge_test": {
             name: false_pass_rate([run for run in main if properties[run.task_id].has_edge_test == flag])
-            for name, flag in BOOL_VALUES.items()
+            for name, flag in edge_groups
         },
     }
     known_references = [status for status in references.values() if status != "sandbox_error"]

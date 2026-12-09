@@ -102,3 +102,19 @@ def test_preliminary_output_cannot_be_mistaken_for_final(tmp_path):
     assert report["criterion"]["applicable"] is False
     assert report["criterion"]["met"] is None
     assert not (tmp_path / "main_metrics.json").exists()
+
+
+def test_unknown_edge_property_has_its_own_group(tmp_path):
+    properties = RESULTS_ROOT / "pilot_task_properties.csv"
+    with properties.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0]["edge_test_count"] = ""
+    rows[0]["has_edge_test"] = ""
+    path = tmp_path / "properties.csv"
+    with path.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    report = analyze_pilot(RESULTS_ROOT / "pilot_runs.csv", path)
+    assert report["groups"]["has_edge_test"]["unknown"]["n"] == 2
+    assert sum(group["n"] for group in report["groups"]["has_edge_test"].values()) == 40
