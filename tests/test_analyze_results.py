@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from scripts.analyze_results import RESULTS_ROOT, MutationRun, analyze_pilot, cluster_bootstrap, main
+from scripts.analyze_results import RESULTS_ROOT, MutationRun, analyze_main, analyze_pilot, cluster_bootstrap, main
 
 
 def pilot_rows():
@@ -79,3 +79,13 @@ def test_analysis_rejects_bad_joins_and_contradictory_flags(tmp_path):
     path = save_runs(tmp_path, [row, row])
     with pytest.raises(ValueError, match="duplicate mutation ID"):
         analyze_pilot(path, props)
+
+
+def test_main_analysis_uses_full_reference_run():
+    example = RESULTS_ROOT / "runner_example"
+    report = analyze_main(example / "main_runs.csv", example / "main_task_properties.csv",
+                          example / "reference_runs.csv", example / "main_run_metadata.json")
+    assert (report["main_false_passes"]["count"], report["main_false_passes"]["n"]) == (13, 40)
+    assert (report["reference_false_rejections"]["count"], report["reference_false_rejections"]["n"]) == (0, 257)
+    assert (report["stub_acceptances"]["count"], report["stub_acceptances"]["n"]) == (0, 257)
+    assert report["criterion"]["applicable"] is False

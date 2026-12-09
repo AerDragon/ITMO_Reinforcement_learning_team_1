@@ -2,6 +2,7 @@
 """Summarize saved MBPP pilot runs without executing candidate code."""
 
 import argparse
+import json
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -107,6 +108,11 @@ def load_pilot_runs(path: Path, properties: dict[int, TaskProperties]) -> tuple[
             exclusions[mutant_id] = {"task_id": task_id, "group": group, "reasons": reasons}
         else:
             runs.append(MutationRun(task_id, group, kind, accepted))
+        expected_status = "infra_error" if any(reason.startswith("infrastructure") for reason in reasons) else (
+            "invalid_counterexample" if reasons else "ok"
+        )
+        if "status" in row and row["status"] != expected_status:
+            raise ValueError(f"{path}: contradictory row status for {mutant_id}")
 
     return runs, references, dict(sorted(exclusions.items()))
 
@@ -198,17 +204,73 @@ def group_rows(report: dict) -> list[dict]:
     return rows
 
 
+def analyze_references(path: Path) -> dict:
+    groups = {"reference": [], "stub": []}
+    seen = set()
+    for row in read_csv(path, {"task_id", "solution_kind", "status", "stock_tests_passed"}):
+        task_id = int(row["task_id"])
+        kind, status = row["solution_kind"], row["status"]
+        if kind not in groups or status not in PILOT_STATUSES or (task_id, kind) in seen:
+            raise ValueError(f"{path}: invalid or duplicate reference row for task {task_id}")
+        if BOOL_VALUES.get(row["stock_tests_passed"]) != (status == "pass"):
+            raise ValueError(f"{path}: contradictory reference flags for task {task_id}")
+        seen.add((task_id, kind))
+        groups[kind].append((task_id, status))
+    results = {}
+    for kind, entries in groups.items():
+        defined = [status for _, status in entries if status != "sandbox_error"]
+        count = sum(status != "pass" for status in defined) if kind == "reference" else defined.count("pass")
+        results[kind] = {
+            **proportion(count, len(defined)),
+            "infrastructure_exclusions": sorted(task_id for task_id, status in entries if status == "sandbox_error"),
+        }
+    return results
+
+
+def analyze_main(runs_path: Path, properties_path: Path, references_path: Path, metadata_path: Path) -> dict:
+    report = analyze_pilot(runs_path, properties_path)
+    references = analyze_references(references_path)
+    # Parse metadata so malformed input fails before results are written.
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    if not isinstance(metadata, dict) or not metadata:
+        raise ValueError(f"{metadata_path}: expected non-empty run metadata")
+    report["experiment"] = "main"
+    report["inputs"].update({"reference_runs": input_version(references_path), "metadata": input_version(metadata_path)})
+    report["run_metadata"] = metadata
+    report["reference_false_rejections"] = references["reference"]
+    report["stub_acceptances"] = references["stub"]
+    report["alternative_false_rejections"] = {"value": None, "undefined_reason": "validated alternative results not supplied"}
+    total = report["main_false_passes"]["n"]
+    lower = report["main_false_passes"]["wilson_95"]
+    applicable = total >= MIN_MAIN_MUTANTS
+    report["criterion"].update({
+        "applicable": applicable,
+        "met": lower[0] > THRESHOLD if applicable else None,
+        "reason": None if applicable else "fewer than 150 valid main mutants with defined results",
+    })
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--experiment", choices=("pilot", "main"), default="pilot")
     parser.add_argument("--runs", type=Path, default=RESULTS_ROOT / "pilot_runs.csv")
     parser.add_argument("--task-properties", type=Path, default=RESULTS_ROOT / "pilot_task_properties.csv")
+    parser.add_argument("--reference-runs", type=Path)
+    parser.add_argument("--metadata", type=Path)
     parser.add_argument("--output-dir", type=Path, default=RESULTS_ROOT)
     args = parser.parse_args(argv)
     try:
-        report = analyze_pilot(args.runs, args.task_properties)
+        if args.experiment == "main":
+            if not args.reference_runs or not args.metadata or args.runs.name == "pilot_runs.csv":
+                raise ValueError("main analysis requires explicit runs, reference runs and metadata")
+            report = analyze_main(args.runs, args.task_properties, args.reference_runs, args.metadata)
+        else:
+            report = analyze_pilot(args.runs, args.task_properties)
         rows = group_rows(report)
-        write_json(args.output_dir / "pilot_metrics.json", report)
-        write_csv(args.output_dir / "pilot_group_metrics.csv", list(rows[0]), rows)
+        write_json(args.output_dir / f"{args.experiment}_metrics.json", report)
+        group_name = "pilot_group_metrics.csv" if args.experiment == "pilot" else "group_metrics.csv"
+        write_csv(args.output_dir / group_name, list(rows[0]), rows)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     return 0
