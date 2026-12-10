@@ -1,0 +1,28 @@
+{
+  "name": "a1",
+  "manifest": "artifacts/mutants/manifests/A1.csv",
+  "sample_manifest": "data/manifests/sample_seed_42.csv",
+  "seed": 42,
+  "expected": {
+    "tasks": 10,
+    "main": 20,
+    "control": 10,
+    "main_per_task": 2,
+    "control_per_task": 1
+  },
+  "limits": {
+    "timeout_seconds": 3.0,
+    "cpu_seconds": 2,
+    "memory_bytes": 536870912,
+    "output_bytes": 65536
+  },
+  "infra_retries": 2,
+  "extra_tests_dir": null,
+  "outputs": {
+    "main_runs": "artifacts/runs/a1/runs.csv",
+    "task_properties": "artifacts/runs/a1/task_properties.csv",
+    "reference_runs": "artifacts/runs/a1/reference_runs.csv",
+    "metadata": "artifacts/runs/a1/run_metadata.json",
+    "summary": "artifacts/runs/a1/run_summary.json"
+  }
+}
