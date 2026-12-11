@@ -76,6 +76,9 @@
 
 | Документ | Содержание |
 |---|---|
+| [`docs/report.pdf`](docs/report.pdf) | Исследовательский отчёт (исходник — [`docs/report.md`](docs/report.md)) |
+| [`docs/presentation.pdf`](docs/presentation.pdf) | Презентация для защиты (исходник — `docs/presentation.html`) |
+| [`docs/contributions.md`](docs/contributions.md) | Индивидуальный вклад участников |
 | [`docs/results.md`](docs/results.md) | Итоговые результаты и команды воспроизведения |
 | [`docs/dataset.md`](docs/dataset.md) | Выборка, мутанты, контрпримеры, проверка данных |
 | [`docs/robustness.md`](docs/robustness.md) | Проверки устойчивости и улучшение |
@@ -110,7 +113,7 @@ docker run --rm --privileged -v "$PWD":/app k01-runner python -m pytest -q
 
 Общий manifest собирает `python scripts/build_manifest.py` из пилотного manifest и файлов `artifacts/mutants/manifests/A1.csv`–`A4.csv`. Дополнительные тесты пересоздаёт `python scripts/generate_extra_tests.py` (нужна песочница).
 
-Перед сдачей запускается проверка: наличие файлов, формат данных, пересчёт всех метрик из сохранённых результатов и, с флагом `--rerun`, повтор основного прогона в песочнице со сверкой вердиктов. Результат пишется в `artifacts/results/submission_checks.json`. Отчёт, презентация и описание вклада ожидаются в `docs/report.*`, `docs/presentation.*` и `docs/contributions.md`.
+Перед сдачей запускается проверка: наличие файлов, формат данных, пересчёт всех метрик из сохранённых результатов и, с флагом `--rerun`, повтор основного прогона в песочнице со сверкой вердиктов. Результат пишется в `artifacts/results/submission_checks.json`. Отчёт, презентация и описание вклада лежат в `docs/report.pdf`, `docs/presentation.pdf` и `docs/contributions.md`. PDF и два графика к ним пересобирает `python scripts/build_docs.py`; графики строятся из сохранённых метрик, для PDF на машине нужны `pandoc` и браузер на основе Chromium.
 
 ```bash
 docker run --rm --privileged -v "$PWD":/app k01-runner python scripts/check_submission.py --rerun
