@@ -23,7 +23,9 @@ RUNS = ROOT / "artifacts/runs/a4/runs.csv"
 OUTPUT_CSV = ROOT / "artifacts/results/robustness_results.csv"
 OUTPUT_JSON = ROOT / "artifacts/results/a4_robustness_metrics.json"
 ALTERNATIVE_RESULTS = ROOT / "artifacts/results/alternative_solutions_results.csv"
-SEMANTICALLY_DISPUTED_TASKS = {"295"}
+# Task 295 used to be excluded here; it has been replaced in the dataset itself
+# (data/manifests/task_replacements.csv), so nothing is excluded now.
+SEMANTICALLY_DISPUTED_TASKS: set[str] = set()
 
 
 def rate(rows: list[dict[str, str]]) -> dict[str, object]:
@@ -60,7 +62,7 @@ def summarize() -> dict[str, object]:
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(RUNS, OUTPUT_CSV)
     report = {
-        "scope": "A4 assigned tasks only; not the final 75-task main experiment",
+        "scope": "A4 assigned tasks only; the 75-task result is artifacts/results/main_metrics.json",
         "rows": len(rows),
         "row_status": dict(statuses),
         "semantically_disputed_tasks_excluded": sorted(SEMANTICALLY_DISPUTED_TASKS),

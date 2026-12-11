@@ -1,0 +1,5 @@
+assert Find_Min([[1]]) == [1]
+assert Find_Min([[1], [1, 2]]) == [1]
+assert Find_Min([[1, 1]]) == [1, 1]
+assert Find_Min([[1, 1], [1, 1, 1]]) == [1, 1]
+assert Find_Min([['x']]) == ['x']

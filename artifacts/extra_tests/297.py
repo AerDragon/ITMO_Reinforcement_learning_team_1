@@ -1,0 +1,5 @@
+assert flatten_list([]) == []
+assert flatten_list([0]) == [0]
+assert flatten_list([0, 10, [20, 30], 40, 50, [60, 70, 80]]) == [0, 10, 20, 30, 40, 50, 60, 70, 80]
+assert flatten_list([[10, 20]]) == [10, 20]
+assert flatten_list([[10, 20], [40], [30, 56, 25], [10, 20], [33]]) == [10, 20, 40, 30, 56, 25, 10, 20, 33]

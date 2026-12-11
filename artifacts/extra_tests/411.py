@@ -1,0 +1,5 @@
+assert snake_to_camel('') == '_'
+assert snake_to_camel('a') == 'A'
+assert snake_to_camel('android_t') == 'AndroidT'
+assert snake_to_camel('g') == 'G'
+assert snake_to_camel('google_pixe') == 'GooglePixe'

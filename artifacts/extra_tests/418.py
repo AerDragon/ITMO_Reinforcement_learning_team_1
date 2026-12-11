@@ -1,0 +1,5 @@
+assert Find_Max([['A']]) == ['A']
+assert Find_Max([['A'], ['A', 'B']]) == ['A', 'B']
+assert Find_Max([[1]]) == [1]
+assert Find_Max([[1], [1, 2]]) == [1, 2]
+assert Find_Max([[1, 1]]) == [1, 1]

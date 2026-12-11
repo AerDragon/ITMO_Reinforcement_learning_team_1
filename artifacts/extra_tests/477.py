@@ -1,0 +1,5 @@
+assert is_lower('') == ''
+assert is_lower('I') == 'i'
+assert is_lower('InVali') == 'invali'
+assert is_lower('T') == 't'
+assert is_lower('Tru') == 'tru'

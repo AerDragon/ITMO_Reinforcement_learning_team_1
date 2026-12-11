@@ -1,0 +1,5 @@
+assert snake_to_camel('') == '_'
+assert snake_to_camel('p') == 'P'
+assert snake_to_camel('python_progra') == 'PythonProgra'
+assert snake_to_camel('python_languag') == 'PythonLanguag'
+assert snake_to_camel('programming_languag') == 'ProgrammingLanguag'

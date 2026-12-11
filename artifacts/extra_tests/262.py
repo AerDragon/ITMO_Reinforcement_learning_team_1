@@ -1,0 +1,5 @@
+assert split_two_parts([], 3) == ([], [])
+assert split_two_parts([1], 3) == ([1], [])
+assert split_two_parts([1, 1, 2, 3, 4, 4, 5], 3) == ([1, 1, 2], [3, 4, 4, 5])
+assert split_two_parts([1, 1, 2, 3, 4, 4, 5, 1], 4) == ([1, 1, 2, 3], [4, 4, 5, 1])
+assert split_two_parts([1, 1, 2, 3, 4, 4, 5, 1], 0) == ([], [1, 1, 2, 3, 4, 4, 5, 1])

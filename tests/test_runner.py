@@ -350,6 +350,34 @@ def test_task_properties_follow_the_tested_call_inside_wrapped_asserts() -> None
         assert properties[task_id]["has_edge_test"] in {"true", "false"}
 
 
+def test_additional_test_candidates_vary_one_argument_at_a_time() -> None:
+    from scripts import generate_extra_tests as extra
+
+    assert extra.variants(True) == []
+    assert extra.variants(5) == [0, 1, 4, 6]
+    assert extra.variants("ab") == ["", "a", "a"]
+    assert extra.variants([1, 2, 3]) == [[], [1], [1, 2]]
+    candidates = extra.candidate_calls([([1, 2], 3), ([], 0)])
+    assert candidates[:3] == [(0, ([], 3)), (0, ([1, 2], 0)), (1, ([1], 3))]
+    assert all(arguments not in [([1, 2], 3), ([], 0)] for _, arguments in candidates)
+    assert len({repr(arguments) for _, arguments in candidates}) == len(candidates)
+    assert extra.round_robin([["a1", "a2"], ["b1"], ["c1", "c2", "c3"]]) == ["a1", "b1", "c1", "a2", "c2", "c3"]
+
+
+@pytest.mark.sandbox
+def test_committed_additional_tests_are_reproduced_and_pass_on_the_reference() -> None:
+    from scripts import generate_extra_tests as extra
+
+    tasks = rx.load_tasks()
+    for task_id in (116, 66, 103):
+        asserts, record = extra.generate(tasks[task_id])
+        committed = (extra.OUTPUT_DIR / f"{task_id}.py").read_text(encoding="utf-8")
+        assert "\n".join(asserts) + "\n" == committed
+        assert record["written"] == len(asserts) <= extra.MAX_TESTS
+        reference = pilot._source_with_imports(tasks[task_id], tasks[task_id]["code"])
+        assert pilot.run_in_sandbox(reference, committed).status == "pass"
+
+
 @pytest.mark.sandbox
 def test_baseline_rule_reproduces_the_saved_audit_verdicts() -> None:
     from scripts import reproduce_baseline

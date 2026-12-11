@@ -1,0 +1,5 @@
+assert substract_elements((), (2, 5, 18)) == ()
+assert substract_elements((10,), (2, 5, 18)) == (8,)
+assert substract_elements((10, 4), (2, 5, 18)) == (8, -1)
+assert substract_elements((10, 4, 5), ()) == ()
+assert substract_elements((10, 4, 5), (2,)) == (8,)

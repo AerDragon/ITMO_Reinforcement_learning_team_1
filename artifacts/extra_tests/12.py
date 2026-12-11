@@ -1,0 +1,5 @@
+assert sort_matrix([]) == []
+assert sort_matrix([[1, 2, 3]]) == [[1, 2, 3]]
+assert sort_matrix([[1, 2, 3], [2, 4, 5]]) == [[1, 2, 3], [2, 4, 5]]
+assert sort_matrix([[5, 8, 9]]) == [[5, 8, 9]]
+assert sort_matrix([[1, 2, 3], [-2, 4, -5]]) == [[-2, 4, -5], [1, 2, 3]]

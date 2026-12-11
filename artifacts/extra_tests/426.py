@@ -1,0 +1,5 @@
+assert filter_oddnumbers([]) == []
+assert filter_oddnumbers([1]) == [1]
+assert filter_oddnumbers([1, 2, 3, 4, 5, 6, 7, 8, 9]) == [1, 3, 5, 7, 9]
+assert filter_oddnumbers([10]) == []
+assert filter_oddnumbers([10, 20, 45, 67, 84]) == [45, 67]
