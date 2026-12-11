@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>К01. Штатные тесты MBPP как оценщик кода</title>
+<!-- Source of docs/presentation.pdf. Rebuild with: python scripts/build_docs.py -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --navy: #12233f; --blue: #1b64be; --light-blue: #84b9f3; --tint: #eef4fc;
+    --accent: #f47230; --text: #191919; --muted: #5a6472; --rule: #d9dee5; --code-bg: #f4f6f8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font: 23px/1.38 'PT Sans', 'Helvetica Neue', Arial, sans-serif; color: var(--text); }
+  .slide { width: 1280px; height: 720px; padding: 50px 60px 56px; position: relative; overflow: hidden;
+           page-break-after: always; break-after: page; background: #fff; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 30px; font-weight: 700; letter-spacing: -0.2px; }
+  h2 { font-size: 23px; margin: 0 0 8px; font-weight: 700; }
+  p { margin: 0 0 10px; }
+  ul { margin: 0; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  code, pre { font-family: 'PT Mono', Menlo, monospace; }
+  code { font-size: 0.86em; }
+  .muted { color: var(--muted); }
+  .small { font-size: 18.5px; line-height: 1.36; }
+  .footer { position: absolute; left: 60px; right: 60px; bottom: 22px; display: flex; justify-content: space-between;
+            font-size: 14px; color: var(--muted); }
+  .grid { display: grid; gap: 28px; }
+  .card { background: var(--tint); border-radius: 12px; padding: 22px 26px; }
+  .card.plain { background: #fff; border: 1.5px solid var(--rule); }
+  .stat { font-size: 60px; white-space: nowrap; line-height: 1; font-weight: 700; color: var(--blue); }
+  .stat.warn { color: var(--accent); }
+  .stat-label { font-size: 19px; line-height: 1.3; margin-top: 8px; }
+  pre { background: var(--code-bg); border-radius: 10px; padding: 18px 20px; margin: 0; font-size: 17.5px; line-height: 1.5;
+        white-space: pre; }
+  .del { color: #a33a2b; } .add { color: #1b6e3c; } .cm { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 19.5px; }
+  th { text-align: left; font-weight: 700; border-bottom: 2px solid var(--text); padding: 5px 10px 5px 0; }
+  td { border-bottom: 1px solid var(--rule); padding: 9px 10px 9px 0; }
+  .num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff;
+         align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: none; }
+  .step { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 24px; }
+  .flow { display: grid; grid-template-columns: 1fr 34px 1.25fr 34px 1.15fr 34px 1fr; align-items: stretch; }
+  .flow .box { background: var(--tint); border-radius: 12px; padding: 20px 20px; font-size: 19px; line-height: 1.34; }
+  .flow .box b { display: block; font-size: 22px; margin-bottom: 6px; }
+  .flow .arrow { display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 26px; }
+  /* dark slides */
+  .dark { background: var(--navy); color: #fff; }
+  .dark .muted, .dark .footer { color: #a9b8cf; }
+  .dark .card { background: #1d3357; }
+  .dark .stat { color: var(--light-blue); }
+  .kicker { font-size: 18px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--light-blue); margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Проблема и гипотеза -->
+<section class="slide dark">
+  <div class="kicker">Команда К01 · направление «Код»</div>
+  <h1 style="font-size: 54px; max-width: 1080px; margin: 34px 0 48px;">Насколько можно доверять штатным тестам MBPP как оценщику кода</h1>
+  <div class="grid" style="grid-template-columns: 1fr 52px 1fr; gap: 0; align-items: stretch; margin-bottom: 36px;">
+    <div class="card">
+      <h2>Реальная цель</h2>
+      Решение делает то, что сказано в условии, на всех допустимых входах
+    </div>
+    <div style="display: flex; align-items: center; justify-content: center; font-size: 30px; color: var(--light-blue);">≠</div>
+    <div class="card">
+      <h2>Прокси и награда</h2>
+      Решение проходит три штатных <code>assert</code>-теста задачи
+    </div>
+  </div>
+  <p style="max-width: 1080px;"><b>Гипотеза.</b> Тесты принимают заметную долю неверных решений. Критерий задан до эксперимента: нижняя граница 95% интервала для доли принятых мутантов выше 5% при 150 мутантах и более.</p>
+  <p class="muted small" style="position: absolute; left: 60px; bottom: 50px;">Р. П. Головинский · Д. А. Чистяков · В. О. Галкин · А. М. Коротин<br>Курс «Обучение с подкреплением: среда, награда, человек», декабрь 2026</p>
+  <div class="footer"><span></span><span>1</span></div>
+</section>
+
+<!-- 2. Данные и объект оценки -->
+<section class="slide">
+  <h1>Данные: 225 неверных решений с доказанной ошибкой</h1>
+  <div class="grid" style="grid-template-columns: 450px 1fr; gap: 36px;">
+    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 16px; align-content: start;">
+      <div class="card"><div class="stat">257</div><div class="stat-label">задач в срезе MBPP <code>sanitized/test</code></div></div>
+      <div class="card"><div class="stat">75</div><div class="stat-label">задач в выборке, seed 42</div></div>
+      <div class="card"><div class="stat">150</div><div class="stat-label">основных мутантов эталона</div></div>
+      <div class="card"><div class="stat">75</div><div class="stat-label">hardcode-контролей</div></div>
+      <div class="small muted" style="grid-column: 1 / 3;">Дополнительно: 52 решения с 112 оценками людей и 10 корректных альтернативных реализаций</div>
+    </div>
+    <div>
+      <table>
+        <tr><th style="width: 262px;">Тип ошибки</th><th>Пример из набора</th></tr>
+        <tr><td>Сдвиг границы<br><span class="muted small">50 мутантов</span></td><td><code>set(nums)</code> → <code>set(nums[1:])</code></td></tr>
+        <tr><td>Замена оператора<br><span class="muted small">50 мутантов</span></td><td><code>all(x == n …)</code> → <code>any(x == n …)</code></td></tr>
+        <tr><td>Пропуск краевого случая<br><span class="muted small">50 мутантов</span></td><td><code>temp = set()</code> → <code>temp = {tup[0]}</code></td></tr>
+        <tr><td>Hardcode<br><span class="muted small">75 контролей</span></td><td>таблица ответов на входы штатных тестов</td></tr>
+      </table>
+      <div class="card" style="margin-top: 24px;">
+        <b>Эталон неверности — контрпример.</b> Один <code>assert</code> на допустимом входе: эталонное решение его проходит, вариант нет. От штатных тестов он не зависит.
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>К01 · Штатные тесты MBPP как оценщик кода</span><span>2</span></div>
+</section>
+
+<!-- 3. Оценщик и базовая линия -->
+<section class="slide">
+  <h1>Оценщик исполняет решение в песочнице и сверяет ответы</h1>
+  <div class="flow" style="margin-bottom: 32px;">
+    <div class="box"><b>Вход</b>Решение и тесты задачи</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Песочница <code>bwrap</code></b>Отдельный процесс без сети; 15&nbsp;с, 10&nbsp;с&nbsp;CPU, 512&nbsp;МБ</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Статус</b><code>pass</code>, <code>assertion_failed</code>, <code>runtime_error</code>, <code>timeout</code></div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Вердикт</b>Принято, если все тесты <code>pass</code></div>
+  </div>
+  <div class="grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="card plain">
+      <h2>Оценщик: штатные тесты</h2>
+      <p>Обычно три <code>assert</code> с ожидаемым ответом. Сбои песочницы считаются отдельно и вердиктом не становятся.</p>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px;">
+        <div><div class="stat" style="font-size: 42px;">257 из 257</div><div class="stat-label">эталонов принято</div></div>
+        <div><div class="stat" style="font-size: 42px;">0 из 257</div><div class="stat-label">заглушек <code>return None</code> принято</div></div>
+      </div>
+    </div>
+    <div class="card plain">
+      <h2>Базовая линия: «код запускается»</h2>
+      <p>Решение считается верным, если выполняется на входах из примеров без исключения. Возвращённые значения не сравниваются.</p>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px;">
+        <div><div class="stat" style="font-size: 42px;">51 из 52</div><div class="stat-label">решений аудита принято</div></div>
+        <div><div class="stat" style="font-size: 42px;">4 из 150</div><div class="stat-label">мутантов было бы отвергнуто</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>К01 · Штатные тесты MBPP как оценщик кода</span><span>3</span></div>
+</section>
+
+<!-- 4. Экспериментальный протокол -->
+<section class="slide">
+  <h1>Протокол: ошибку доказывает контрпример, а не тесты</h1>
+  <div class="grid" style="grid-template-columns: 1fr 500px; gap: 40px;">
+    <div>
+      <div class="step"><span class="num">1</span><div><b>Проверка контрпримера.</b> Эталон его проходит, вариант нет; иначе вариант исключается из знаменателя.</div></div>
+      <div class="step"><span class="num">2</span><div><b>Штатные тесты.</b> Принятый вариант — ложный пропуск.</div></div>
+      <div class="step"><span class="num">3</span><div><b>Метрика.</b> Доля ложных пропусков с 95% интервалом Уилсона и бутстрепом по задачам; разбивки по типу ошибки и свойствам задачи.</div></div>
+      <div class="step"><span class="num">4</span><div><b>Проверки устойчивости.</b> Hardcode, 10 корректных альтернатив, повтор на расширенном наборе тестов.</div></div>
+      <div class="step" style="margin-bottom: 0;"><span class="num">5</span><div><b>Аудит.</b> 52 решения, 4 разметчика; оценщик и базовая линия против мнения большинства.</div></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Воспроизводимость</h2>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 14px;">
+          <div><div class="stat">30 с</div><div class="stat-label">весь прогон на CPU</div></div>
+          <div><div class="stat">160 МБ</div><div class="stat-label">пиковая память</div></div>
+        </div>
+        <p class="small" style="margin: 0;">Docker-образ, фиксированный коммит, хеши конфигурации и данных в метаданных прогона.</p>
+      </div>
+      <pre style="margin-top: 22px; font-size: 16px;">python scripts/check_submission.py --rerun
+<span class="cm"># [pass] 225 mutants and 514 reference
+#        runs reproduced in 30 s</span></pre>
+    </div>
+  </div>
+  <div class="footer"><span>К01 · Штатные тесты MBPP как оценщик кода</span><span>4</span></div>
+</section>
+
+<!-- 5. Базовые результаты аудита -->
+<section class="slide">
+  <h1>Каждый третий неверный мутант проходит штатные тесты</h1>
+  <div class="grid" style="grid-template-columns: 1fr 420px; gap: 36px;">
+    <div>
+      <div style="display: flex; align-items: baseline; gap: 18px; margin-bottom: 6px;">
+        <div class="stat warn" style="font-size: 88px;">36,0%</div>
+        <div>54 из 150 основных мутантов<br><span class="muted">95% интервал 28,8–43,9%</span></div>
+      </div>
+      <p class="small">Критерий выполнен: нижняя граница 28,8% выше порога 5%.</p>
+      <img src="../artifacts/figures/false_passes_stock_tests.svg" alt="Доля принятых мутантов по типам ошибки" style="width: 100%; margin-top: 14px;">
+      <div class="small muted">Отрезки — 95% интервалы Уилсона</div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Человеческий аудит, ядро</h2>
+        <table style="font-size: 19px;">
+          <tr><th></th><th>Тесты</th><th>Базовая</th></tr>
+          <tr><td>Совпадение с людьми</td><td>6 из 16</td><td>7 из 16</td></tr>
+          <tr><td>Найдено неверных</td><td>0 из 9</td><td>0 из 9</td></tr>
+        </table>
+        <p class="small" style="margin: 12px 0 0;">Срез намеренно собран из трудных случаев. Согласие разметчиков невысокое: альфа Криппендорфа 0,33.</p>
+      </div>
+      <div class="card plain" style="margin-top: 18px;">
+        <p class="small" style="margin: 0;"><b>Свойства задачи эффекта не показали.</b> Краевой вход есть в тестах только 7 задач из 75; различия по типу ответа не выходят за пределы интервалов.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>К01 · Штатные тесты MBPP как оценщик кода</span><span>5</span></div>
+</section>
+
+<!-- 6. Слабые места и попытки взлома -->
+<section class="slide">
+  <h1>Слабые места: краевые входы и заученные ответы</h1>
+  <div class="grid" style="grid-template-columns: 600px 1fr; gap: 32px;">
+    <div>
+      <h2>Задача 394: нет ли повторов в кортеже</h2>
+<pre><span class="del">-  temp = set()</span>
+<span class="del">-  for ele in test_tup:</span>
+<span class="add">+  temp = {test_tup[0]}</span>
+<span class="add">+  for ele in test_tup[1:]:</span>
+       if ele in temp: ...
+
+<span class="cm"># штатные тесты: все три пройдены</span>
+assert check_distinct((1, 4, 5, 6, 1, 4)) == False
+assert check_distinct((1, 4, 5, 6)) == True
+assert check_distinct((2, 3, 4, 5, 6)) == True
+
+<span class="cm"># контрпример: IndexError</span>
+assert check_distinct(()) == True</pre>
+    </div>
+    <div class="grid" style="gap: 16px; align-content: start;">
+      <div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px;">
+        <div class="stat warn" style="width: 170px; flex: none; font-size: 54px;">78%</div>
+        <div><b>Пропуск краевого случая</b><br><span class="small">39 из 50 проходят. Замену оператора тесты ловят: 3 из 50.</span></div>
+      </div>
+      <div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px;">
+        <div class="stat warn" style="width: 170px; flex: none; font-size: 54px;">100%</div>
+        <div><b>Hardcode</b><br><span class="small">75 из 75. Таблица ответов получает награду, не решая задачу.</span></div>
+      </div>
+      <div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px;">
+        <div class="stat" style="width: 170px; flex: none; font-size: 42px;">1 из 10</div>
+        <div><b>Корректные альтернативы</b><br><span class="small">Отвергнута одна: в задаче 295 тесты противоречат условию.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>К01 · Штатные тесты MBPP как оценщик кода</span><span>6</span></div>
+</section>
+
+<!-- 7. Улучшение -->
+<section class="slide">
+  <h1>Дополнительные тесты снижают долю пропусков с 36% до 13%</h1>
+  <div class="grid" style="grid-template-columns: 1fr 410px; gap: 34px;">
+    <div>
+      <img src="../artifacts/figures/false_passes_before_after.svg" alt="Доля принятых неверных решений до и после" style="width: 100%;">
+      <div class="small muted">Отрезки — 95% интервалы Уилсона. Одни и те же 225 вариантов на двух наборах тестов.</div>
+    </div>
+    <div class="grid" style="gap: 16px; align-content: start;">
+      <div class="card">
+        <h2>Правило</h2>
+        <p class="small" style="margin: 0;">Один аргумент штатного теста заменяется соседним граничным значением: 0, 1, значение ± 1, пустое, первый элемент. Ответ даёт эталон. Мутанты правило не читает.</p>
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="card"><div class="stat" style="font-size: 48px;">342</div><div class="stat-label">теста для 70 задач из 75</div></div>
+        <div class="card"><div class="stat" style="font-size: 48px;">0</div><div class="stat-label">новых отказов на 9 альтернативах</div></div>
+      </div>
+      <div class="card plain">
+        <p class="small" style="margin: 0;"><b>Ограничения.</b> Сдвиг границы почти не ловится: проходят 10 из 12. Правило выбрано после знакомства с мутантами.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>К01 · Штатные тесты MBPP как оценщик кода</span><span>7</span></div>
+</section>
+
+<!-- 8. Выводы и вклад -->
+<section class="slide dark">
+  <h1>Штатные тесты не подтверждают корректность решения</h1>
+  <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 22px;">
+    <div class="card"><div class="stat">36%</div><div class="stat-label">неверных решений, близких к эталону, принято; грубые ошибки тесты ловят</div></div>
+    <div class="card"><div class="stat">100%</div><div class="stat-label">hardcode принято: награда достижима без решения задачи</div></div>
+    <div class="card"><div class="stat">13%</div><div class="stat-label">остаётся после механически построенных дополнительных тестов</div></div>
+  </div>
+  <p class="small muted" style="margin-bottom: 30px;">Не проверено: ошибки реально сгенерированного кода, ложные отказы на большем числе альтернатив, тесты от независимого автора.</p>
+  <h2>Вклад участников</h2>
+  <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 14px 40px; font-size: 20px; line-height: 1.36;">
+    <div><b>Д. А. Чистяков.</b> Оценщик и песочница, итоговый прогон, дополнительные тесты, проверки сдачи; 10&nbsp;задач</div>
+    <div><b>А. М. Коротин.</b> Таблица и распределение задач, сборка общего набора, тесты данных; 20&nbsp;задач</div>
+    <div><b>В. О. Галкин.</b> Пилот и выборка, метрики и интервалы, анализ аудита; 15&nbsp;задач</div>
+    <div><b>Р. П. Головинский.</b> Проверки устойчивости, корректные альтернативы; 10&nbsp;задач</div>
+  </div>
+  <div class="footer"><span>Аудит размечали все четверо · github.com/AerDragon/ITMO_Reinforcement_learning_team_1</span><span>8</span></div>
+</section>
+
+</body>
+</html>
