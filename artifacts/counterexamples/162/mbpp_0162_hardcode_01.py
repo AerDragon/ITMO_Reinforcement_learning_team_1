@@ -1,1 +1,1 @@
-assert sum_series(0) == 0
+assert sum_series(7) == 16

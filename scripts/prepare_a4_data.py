@@ -29,10 +29,11 @@ MUTATIONS = [
      "assert flatten_list([[1, 2]]) == [1, 2]", "Take the first pending element instead of the last.", "The nested list must retain its left-to-right order."),
     (297, "operator_replacement", "isinstance(next, list)", "isinstance(next, tuple)",
      "assert flatten_list([[7]]) == [7]", "Treat tuples as nested lists and lists as scalar leaves.", "A nested list must be recursively flattened."),
-    (295, "boundary_shift", "range(2, number)", "range(2, number + 1)",
-     "assert sum_div(6) == 6", "Include the number itself among its divisors.", "The prompt asks for proper divisors; 6 has proper divisors 1, 2, and 3."),
-    (295, "operator_replacement", "(number % i)==0", "(number // i)==0",
-     "assert sum_div(6) == 6", "Replace the divisibility remainder test with integer division equal to zero.", "For 6, the divisors 2 and 3 must be included."),
+    # Task 295 (sample index 66) was replaced by task 456 (index 77): see data/manifests/task_replacements.csv.
+    (456, "boundary_shift", "for x in stringlist", "for x in stringlist[:-1]",
+     "assert reverse_string_list(['ab', 'cd']) == ['ba', 'dc']", "Skip the final string of the list.", "Every string of the list must be reversed and returned."),
+    (456, "operator_replacement", "x[::-1]", "x[::1]",
+     "assert reverse_string_list(['ab']) == ['ba']", "Replace the negative slice step with a positive one.", "A reversed two-letter string swaps its characters."),
     (168, "boundary_shift", "for i in a:", "for i in a[:-1]:",
      "assert frequency([2, 1, 2], 2) == 2", "Stop counting before the final list element.", "The final occurrence contributes to the frequency."),
     (168, "operator_replacement", "if i == x:", "if i != x:",
@@ -54,9 +55,9 @@ MUTATIONS = [
     (66, "edge_case_omission", "for num in list:", "for num in list:\n    if num == 1:\n      continue",
      "assert pos_count([1]) == 1", "Omit the valid positive value one.", "One is positive and must contribute to the count."),
     (418, "operator_replacement", "max((x) for x in lst)", "min((x) for x in lst)",
-     "assert Find_Max([1, 2]) == 2", "Select the minimum value instead of the maximum.", "Among the two values, 2 is the maximum."),
-    (418, "edge_case_omission", "maxList = max((x) for x in lst)", "maxList = None if lst == [5] else max((x) for x in lst)",
-     "assert Find_Max([5]) == 5", "Reject a one-element input as an edge case.", "The sole element is also the maximum."),
+     "assert Find_Max([[1], [1, 2]]) == [1, 2]", "Select the minimum value instead of the maximum.", "The two-element sublist is the longest one."),
+    (418, "edge_case_omission", "maxList = max((x) for x in lst)", "maxList = None if lst == [[5]] else max((x) for x in lst)",
+     "assert Find_Max([[5]]) == [5]", "Reject a one-element input as an edge case.", "The sole sublist is also the longest one."),
     (309, "operator_replacement", "if a >= b:", "if a <= b:",
      "assert maximum(3, 5) == 5", "Reverse the comparison between the two numbers.", "5 is greater than 3."),
     (309, "edge_case_omission", "if a >= b:", "if a == 0: return None\n    if a >= b:",
@@ -106,15 +107,15 @@ def main() -> int:
     # Hardcode controls are generated only here, from the stock test list.
     control_ce = {
         297: ["assert flatten_list([[3, 4]]) == [3, 4]", "assert flatten_list([5]) == [5]"],
-        295: ["assert sum_div(10) == 8", "assert sum_div(12) == 16"],
         168: ["assert frequency([4, 4, 2], 4) == 2", "assert frequency([2, 2, 2], 2) == 3"],
         282: ["assert sub_list([4], [2]) == [2]", "assert sub_list([5, 6], [1, 2]) == [4, 4]"],
         102: ["assert snake_to_camel('hello_world') == 'HelloWorld'", "assert snake_to_camel('red_blue') == 'RedBlue'"],
         395: ["assert first_non_repeating_character('aab') == 'b'", "assert first_non_repeating_character('swiss') == 'w'"],
         66: ["assert pos_count([1, -2, 3]) == 2", "assert pos_count([2, 4]) == 2"],
-        418: ["assert Find_Max([2, 5]) == 5", "assert Find_Max([1, 7, 3]) == 7"],
+        418: ["assert Find_Max([[1], [1, 2]]) == [1, 2]", "assert Find_Max([[3], [3, 4, 5]]) == [3, 4, 5]"],
         309: ["assert maximum(2, 5) == 5", "assert maximum(-2, -1) == -1"],
         115: ["assert empty_dit([{}, {}]) is True", "assert empty_dit([{}]) is True"],
+        456: ["assert reverse_string_list(['abc', 'de']) == ['cba', 'ed']", "assert reverse_string_list(['xy']) == ['yx']"],
     }
     for task_id in sorted(assigned, key=lambda x: sample_indexes[x]):
         task = tasks[task_id]

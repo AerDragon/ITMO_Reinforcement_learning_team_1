@@ -1,1 +1,1 @@
-assert power(0, 0) == 1
+assert power(2, 5) == 32

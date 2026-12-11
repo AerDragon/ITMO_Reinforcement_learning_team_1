@@ -1,1 +1,1 @@
-assert max_occurrences('held-out') == 'h'
+assert max_occurrences([3, 3, 1]) == 3

@@ -1,1 +1,1 @@
-assert upper_ctr('held-out') == 0
+assert upper_ctr('Ab') == 1

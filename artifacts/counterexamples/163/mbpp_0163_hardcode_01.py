@@ -1,1 +1,1 @@
-assert area_polygon(-1, 0) == 0.0
+assert abs(area_polygon(4, 3) - 9.0) < 1e-9

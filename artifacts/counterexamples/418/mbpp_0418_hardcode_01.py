@@ -1,1 +1,1 @@
-assert Find_Max([2, 5]) == 5
+assert Find_Max([[1], [1, 2]]) == [1, 2]

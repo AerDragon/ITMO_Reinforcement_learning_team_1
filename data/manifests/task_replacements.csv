@@ -1,2 +1,3 @@
 owner,old_sample_index,old_task_id,new_sample_index,new_task_id,reason
 A3,58,248,75,133,Task 248 reference calculates the harmonic sum through n while the prompt asks for n-1; use the next unused task in the fixed sample.
+A4,66,295,77,456,"Task 295 prompt asks for the sum of all divisors while the reference sums proper divisors only, so no counterexample is valid under both readings; the next task in the fixed sample (index 76, task 438) is skipped because its reference tests the same tuple position twice."

@@ -146,6 +146,24 @@ def test_validation_lists_every_broken_row() -> None:
     assert "expected 20 control, found 21" in message
 
 
+@pytest.mark.parametrize(
+    "config_path,generator",
+    [(PILOT_CONFIG, "generate_hardcode"), (rx.PROJECT_ROOT / "configs" / "main.json", "generate_task_hardcode")],
+)
+def test_validation_rejects_a_control_that_is_not_the_generated_hardcode(
+    monkeypatch: pytest.MonkeyPatch, config_path: Path, generator: str
+) -> None:
+    config = rx.load_config(config_path)
+    rows = rx.load_manifest(config)
+    tasks = rx.load_tasks()
+    rx.validate_manifest(config, rows, tasks)
+
+    original = getattr(pilot, generator)
+    monkeypatch.setattr(pilot, generator, lambda task: original(task) + "# edited\n")
+    with pytest.raises(rx.ExperimentError, match="hardcode differs from its generated reference"):
+        rx.validate_manifest(config, rows, tasks)
+
+
 # ---------------------------------------------------------------------- execution
 
 
@@ -316,6 +334,20 @@ def test_full_pilot_through_the_new_runner_matches_published_results(tmp_path: P
     assert metadata["main"]["rows"] == 60
     assert metadata["main"]["dataset"]["revision"]
     assert metadata["main"]["manifest"]["sha256"]
+
+
+@pytest.mark.sandbox
+def test_task_properties_follow_the_tested_call_inside_wrapped_asserts() -> None:
+    config = rx.load_config(rx.PROJECT_ROOT / "configs" / "main.json")
+    tasks = rx.load_tasks()
+    wrapped = {"111": ("list", "list/tuple"), "163": ("float", "float"), "276": ("float", "float")}
+    manifest = [row for row in rx.load_manifest(config) if row["task_id"] in wrapped]
+    properties = {str(row["task_id"]): row for row in rx.task_properties(config, manifest, tasks)}
+    assert set(properties) == set(wrapped)
+    for task_id, (exact, category) in wrapped.items():
+        assert (properties[task_id]["answer_type"], properties[task_id]["answer_category"]) == (exact, category)
+        assert properties[task_id]["edge_test_count"] != ""
+        assert properties[task_id]["has_edge_test"] in {"true", "false"}
 
 
 @pytest.mark.sandbox

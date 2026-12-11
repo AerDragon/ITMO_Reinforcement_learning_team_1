@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import ast
 import csv
 from pathlib import Path
 
 import pytest
 
-from scripts import build_manifest, prepare_data
+from scripts import build_manifest, pilot, prepare_data
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,7 +44,7 @@ def test_task_assignment_matches_task_table() -> None:
     assignments = read_csv(ROOT / "data/manifests/task_assignment.csv")
     tasks = read_csv(ROOT / "data/manifests/main_tasks.csv")
     assert [(row["owner"], int(row["start_sample_index"]), int(row["end_sample_index"])) for row in assignments] == [
-        ("Pilot", 0, 19), ("A1", 20, 29), ("A2", 30, 49), ("A3", 50, 75), ("A4", 65, 74)
+        ("Pilot", 0, 19), ("A1", 20, 29), ("A2", 30, 49), ("A3", 50, 75), ("A4", 65, 77)
     ]
     for row in tasks:
         assignment = next(item for item in assignments if item["owner"] == row["owner"])
@@ -140,3 +141,48 @@ def test_a2_manifest_has_full_quota_and_valid_artifact_paths() -> None:
         for mutation_type in ("boundary_shift", "operator_replacement", "edge_case_omission")
     } == {"boundary_shift": 13, "operator_replacement": 13, "edge_case_omission": 14}
     build_manifest.validate_rows(rows)
+
+
+def test_committed_main_manifest_is_the_current_build() -> None:
+    rows = build_manifest.read_rows()
+    build_manifest.validate_rows(rows)
+    build_manifest.validate_main_assignments(rows)
+    assert len(rows) == 225
+    assert sum(row["group"] == "main" for row in rows) == 150
+    assert {
+        mutation_type: sum(row["mutation_type"] == mutation_type for row in rows)
+        for mutation_type in ("boundary_shift", "operator_replacement", "edge_case_omission", "hardcode")
+    } == {"boundary_shift": 50, "operator_replacement": 50, "edge_case_omission": 50, "hardcode": 75}
+    assert build_manifest.TARGET.read_text(encoding="utf-8") == build_manifest.csv_text(rows)
+
+
+def test_every_mutant_and_counterexample_file_belongs_to_the_manifest() -> None:
+    rows = read_csv(build_manifest.TARGET)
+    referenced = {row[field] for row in rows for field in ("code_path", "counterexample_path")}
+    on_disk = {
+        path.relative_to(ROOT).as_posix()
+        for folder in ("artifacts/mutants", "artifacts/counterexamples")
+        for path in (ROOT / folder).glob("[0-9]*/*.py")
+    }
+    assert on_disk == referenced
+
+
+def test_control_counterexamples_use_inputs_absent_from_stock_tests() -> None:
+    tasks = {int(row["task_id"]): dict(row) for row in prepare_data.load_local_dataset()}
+
+    def calls(source: str, function_name: str) -> set[str]:
+        return {
+            ast.dump(node)
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == function_name
+        }
+
+    controls = [row for row in read_csv(build_manifest.TARGET) if row["group"] == "control"]
+    assert len(controls) == 75
+    for row in controls:
+        task = tasks[int(row["task_id"])]
+        function_name = pilot.task_target_function(task)
+        stock = set().union(*(calls(test, function_name) for test in task["test_list"]))
+        counterexample = calls((ROOT / row["counterexample_path"]).read_text(encoding="utf-8"), function_name)
+        assert counterexample, row["mutation_id"]
+        assert not counterexample & stock, row["mutation_id"]

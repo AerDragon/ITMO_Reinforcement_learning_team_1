@@ -1,1 +1,1 @@
-assert is_undulating(0) == False
+assert is_undulating(1212) is True

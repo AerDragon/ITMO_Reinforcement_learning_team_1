@@ -1,1 +1,1 @@
-assert Find_Max([5]) == 5
+assert Find_Max([[5]]) == [5]
