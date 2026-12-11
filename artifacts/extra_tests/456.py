@@ -1,0 +1,5 @@
+assert reverse_string_list([]) == []
+assert reverse_string_list(['Red']) == ['deR']
+assert reverse_string_list(['Red', 'Green', 'Blue', 'White']) == ['deR', 'neerG', 'eulB', 'etihW']
+assert reverse_string_list(['john']) == ['nhoj']
+assert reverse_string_list(['john', 'amal', 'joel']) == ['nhoj', 'lama', 'leoj']

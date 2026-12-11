@@ -1,0 +1,5 @@
+assert comb_sort([]) == []
+assert comb_sort([5]) == [5]
+assert comb_sort([5, 15, 37, 25]) == [5, 15, 25, 37]
+assert comb_sort([41]) == [41]
+assert comb_sort([41, 32, 15, 19]) == [15, 19, 32, 41]

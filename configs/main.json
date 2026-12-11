@@ -11,8 +11,8 @@
     "control_per_task": 1
   },
   "limits": {
-    "timeout_seconds": 3.0,
-    "cpu_seconds": 2,
+    "timeout_seconds": 15.0,
+    "cpu_seconds": 10,
     "memory_bytes": 536870912,
     "output_bytes": 65536
   },

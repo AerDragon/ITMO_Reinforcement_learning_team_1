@@ -13,7 +13,7 @@
 | `pass` | Все `assert` прошли | кандидата |
 | `assertion_failed` | Хотя бы один `assert` не прошёл | кандидата |
 | `runtime_error` | Исключение, превышение лимита CPU или памяти, завершение по сигналу | кандидата |
-| `timeout` | Превышено время ожидания (3 секунды) | кандидата |
+| `timeout` | Превышено время ожидания (15 секунд в основном прогоне, 3 секунды в пилоте) | кандидата |
 | `sandbox_error` | Песочница не запустилась или завершилась нештатно | инфраструктуры |
 
 Первые четыре статуса считаются результатом оценщика: кандидат принят только при `pass`. Запуск со статусом `sandbox_error` повторяется (до двух повторов, ключ `infra_retries`); столбец `attempts` показывает число попыток.
@@ -59,7 +59,7 @@
 
 ## `main_task_properties.csv` — одна строка на задачу manifest
 
-`sample_index`, `task_id`, `answer_type`, `answer_category`, `edge_test_count`, `has_edge_test` — определения те же, что в пилоте и в README.
+`sample_index`, `task_id`, `answer_type`, `answer_category`, `edge_test_count`, `has_edge_test` — определения те же, что в пилоте и в README. Если штатный `assert` оборачивает вызов (`set(f(x))`, `math.isclose(f(x), ...)`), свойства считаются по самому вызову проверяемой функции: тип — это тип её результата, а не обёртки.
 
 ## Служебные файлы
 
@@ -67,3 +67,14 @@
 - `main_run_summary.json` — сводка раннера: число строк по `status`, список исключённых мутантов, доли ложных пропусков по группам и типам, итоги эталонов и заглушек, хеши входных CSV. Итоговую статистику считает `scripts/analyze_results.py`; сводка нужна для контрольной проверки.
 
 Контрольная проверка без песочницы: `python scripts/run_experiment.py check --config <конфигурация>` сверяет столбцы, статусы, состав мутантов с manifest и пересчитывает сводку из сохранённых CSV.
+
+## Итоговые и производные файлы
+
+| Файл | Кто пишет | Содержание |
+|---|---|---|
+| `main_metrics.json`, `group_metrics.csv` | `scripts/analyze_results.py --experiment main` | Доли с интервалами Уилсона, бутстреп по задачам, разбивки по типу мутации, типу ответа и краевым тестам, проверка критерия, доля отвергнутых альтернатив |
+| `extended_*.csv`, `extended_*.json` | `run_experiment.py --config configs/extended.json` | Те же файлы раннера с тремя столбцами дополнительных тестов |
+| `improvement_metrics.json`, `improvement_alternatives.csv` | `scripts/analyze_improvement.py` | Ложные пропуски до и после дополнительных тестов; альтернативы на дополнительных тестах |
+| `alternative_solutions_results.csv`, `alternative_solutions_metrics.json` | `scripts/run_alternative_solutions.py` | Независимая проверка и штатные тесты для каждой альтернативы |
+| `audit_metrics.json`, `audit_human_labels.csv` | `scripts/analyze_audit.py` | Согласие разметчиков, оценщик и базовая линия против человеческих меток |
+| `submission_checks.json` | `scripts/check_submission.py` | Список проверок перед сдачей со статусом `pass`, `fail` или `skipped` |

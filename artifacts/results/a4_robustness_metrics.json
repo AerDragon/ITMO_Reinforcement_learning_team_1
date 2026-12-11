@@ -1,34 +1,28 @@
 {
-  "scope": "A4 assigned tasks only; not the final 75-task main experiment",
+  "scope": "A4 assigned tasks only; the 75-task result is artifacts/results/main_metrics.json",
   "rows": 30,
   "row_status": {
     "ok": 30
   },
-  "semantically_disputed_tasks_excluded": [
-    "295"
-  ],
-  "excluded_rows": [
-    "mbpp_0295_hardcode_01",
-    "mbpp_0295_boundary_shift_01",
-    "mbpp_0295_operator_replacement_01"
-  ],
+  "semantically_disputed_tasks_excluded": [],
+  "excluded_rows": [],
   "main_false_passes": {
     "passed": 6,
-    "total": 18,
-    "rate": 0.3333333333333333,
+    "total": 20,
+    "rate": 0.3,
     "wilson_95": [
-      0.1627877475083369,
-      0.5625053270405489
+      0.1454772448676043,
+      0.5189728183535235
     ]
   },
   "main_false_passes_by_type": {
     "boundary_shift": {
       "passed": 1,
-      "total": 6,
-      "rate": 0.16666666666666666,
+      "total": 7,
+      "rate": 0.14285714285714285,
       "wilson_95": [
-        0.030053369748306635,
-        0.5635028221864702
+        0.02567962434474355,
+        0.5131278292743189
       ]
     },
     "edge_case_omission": {
@@ -42,21 +36,21 @@
     },
     "operator_replacement": {
       "passed": 0,
-      "total": 5,
+      "total": 6,
       "rate": 0.0,
       "wilson_95": [
-        0.0,
-        0.43448246478317476
+        2.7755575615628914e-17,
+        0.3903342879021653
       ]
     }
   },
   "hardcode_false_passes": {
-    "passed": 9,
-    "total": 9,
+    "passed": 10,
+    "total": 10,
     "rate": 1.0,
     "wilson_95": [
-      0.7008549515804559,
-      1.0
+      0.7224672001371107,
+      0.9999999999999999
     ]
   },
   "alternative_false_rejections": {

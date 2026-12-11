@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize saved MBPP pilot runs without executing candidate code."""
+"""Summarize saved MBPP pilot or main runs without executing candidate code."""
 
 import argparse
 import json
@@ -232,7 +232,33 @@ def analyze_references(path: Path) -> dict:
     return results
 
 
-def analyze_main(runs_path: Path, properties_path: Path, references_path: Path, metadata_path: Path) -> dict:
+def analyze_alternatives(path: Path) -> dict:
+    """False rejections among independently validated alternative solutions."""
+    fields = {"task_id", "independent_status", "reference_stock_status", "alternative_stock_status", "false_rejection"}
+    rows = read_csv(path, fields)
+    validated = []
+    for row in rows:
+        rejected = BOOL_VALUES.get(row["false_rejection"])
+        if rejected is None:
+            raise ValueError(f"{path}: invalid false_rejection flag for task {row['task_id']}")
+        if row["independent_status"] != "pass" or row["reference_stock_status"] != "pass":
+            continue
+        if rejected != (row["alternative_stock_status"] != "pass"):
+            raise ValueError(f"{path}: contradictory flags for task {row['task_id']}")
+        validated.append(row)
+    rejected_tasks = sorted(int(row["task_id"]) for row in validated if row["false_rejection"] == "true")
+    return {
+        **proportion(len(rejected_tasks), len(validated)),
+        "alternatives": len(rows),
+        "rejected_task_ids": rejected_tasks,
+        "small_group": len(validated) < SMALL_GROUP,
+    }
+
+
+def analyze_main(
+    runs_path: Path, properties_path: Path, references_path: Path, metadata_path: Path,
+    alternatives_path: Path | None = None,
+) -> dict:
     report = analyze_pilot(runs_path, properties_path)
     references = analyze_references(references_path)
     # Parse metadata so malformed input fails before results are written.
@@ -244,7 +270,11 @@ def analyze_main(runs_path: Path, properties_path: Path, references_path: Path, 
     report["run_metadata"] = metadata
     report["reference_false_rejections"] = references["reference"]
     report["stub_acceptances"] = references["stub"]
-    report["alternative_false_rejections"] = {"value": None, "undefined_reason": "validated alternative results not supplied"}
+    if alternatives_path is None:
+        report["alternative_false_rejections"] = {"value": None, "undefined_reason": "validated alternative results not supplied"}
+    else:
+        report["inputs"]["alternative_results"] = input_version(alternatives_path)
+        report["alternative_false_rejections"] = analyze_alternatives(alternatives_path)
     total = report["main_false_passes"]["n"]
     lower = report["main_false_passes"]["wilson_95"]
     applicable = total >= MIN_MAIN_MUTANTS
@@ -263,13 +293,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--task-properties", type=Path, default=RESULTS_ROOT / "pilot_task_properties.csv")
     parser.add_argument("--reference-runs", type=Path)
     parser.add_argument("--metadata", type=Path)
+    parser.add_argument("--alternative-results", type=Path, help="results of run_alternative_solutions.py")
     parser.add_argument("--output-dir", type=Path, default=RESULTS_ROOT)
     args = parser.parse_args(argv)
     try:
         if args.experiment in {"main", "preliminary"}:
             if not args.reference_runs or not args.metadata or args.runs.name == "pilot_runs.csv":
                 raise ValueError("main analysis requires explicit runs, reference runs and metadata")
-            report = analyze_main(args.runs, args.task_properties, args.reference_runs, args.metadata)
+            report = analyze_main(
+                args.runs, args.task_properties, args.reference_runs, args.metadata, args.alternative_results
+            )
             if args.experiment == "preliminary":
                 report["experiment"] = "preliminary"
                 report["criterion"].update({

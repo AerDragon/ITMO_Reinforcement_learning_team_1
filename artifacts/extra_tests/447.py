@@ -1,0 +1,5 @@
+assert cube_nums([]) == []
+assert cube_nums([1]) == [1]
+assert cube_nums([1, 2, 3, 4, 5, 6, 7, 8, 9]) == [1, 8, 27, 64, 125, 216, 343, 512, 729]
+assert cube_nums([10]) == [1000]
+assert cube_nums([10, 20]) == [1000, 8000]

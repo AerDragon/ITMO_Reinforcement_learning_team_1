@@ -1,1 +1,1 @@
-assert filter_oddnumbers('') == []
+assert filter_oddnumbers([4, 7]) == [7]

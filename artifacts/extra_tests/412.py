@@ -1,0 +1,5 @@
+assert remove_odd([]) == []
+assert remove_odd([1]) == []
+assert remove_odd([1, 2]) == [2]
+assert remove_odd([2]) == [2]
+assert remove_odd([2, 4]) == [2, 4]

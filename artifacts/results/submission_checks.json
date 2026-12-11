@@ -1,0 +1,62 @@
+{
+  "git_commit": "ff4e07a4b9eaa4663829e74c20612928d5dd2495",
+  "pass": 8,
+  "fail": 1,
+  "skipped": 0,
+  "checks": [
+    {
+      "check": "required_files",
+      "title": "All required files are present",
+      "status": "pass",
+      "detail": "38 files present"
+    },
+    {
+      "check": "manifest_format",
+      "title": "The combined manifest is current and structurally valid",
+      "status": "pass",
+      "detail": "225 rows, 150 main mutants"
+    },
+    {
+      "check": "main_results_format",
+      "title": "Saved main run matches the documented format",
+      "status": "pass",
+      "detail": "columns, statuses and the saved summary are consistent"
+    },
+    {
+      "check": "extended_results_format",
+      "title": "Saved extended run matches the documented format",
+      "status": "pass",
+      "detail": "columns, statuses and the saved summary are consistent"
+    },
+    {
+      "check": "main_metrics_reproduce",
+      "title": "Main metrics are reproduced from the saved runs",
+      "status": "pass",
+      "detail": "false passes 54/150, Wilson lower bound 0.2876, criterion applicable=True met=True"
+    },
+    {
+      "check": "audit_metrics_reproduce",
+      "title": "Audit metrics are reproduced from audit/",
+      "status": "pass",
+      "detail": "52 objects, 112 annotations"
+    },
+    {
+      "check": "improvement_metrics_reproduce",
+      "title": "Improvement metrics are reproduced from the saved runs",
+      "status": "pass",
+      "detail": "false passes 54/150 -> 19/150"
+    },
+    {
+      "check": "report_and_slides_in_repository",
+      "title": "Report, slides and contribution notes are in the repository",
+      "status": "fail",
+      "detail": "not in the repository: report (docs/report.pdf or docs/report.md or docs/report.docx); presentation (docs/presentation.pdf or docs/presentation.pptx); contributions (docs/contributions.md)"
+    },
+    {
+      "check": "program_runs",
+      "title": "The main run is repeated in the sandbox with the same verdicts",
+      "status": "pass",
+      "detail": "225 mutants and 514 reference runs reproduced in 30 s"
+    }
+  ]
+}

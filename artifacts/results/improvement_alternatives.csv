@@ -1,0 +1,11 @@
+task_id,independent_status,stock_status,extra_tests,reference_extra_status,alternative_extra_status,rejected_before,rejected_after
+297,pass,pass,5,pass,pass,false,false
+295,pass,assertion_failed,0,,,true,true
+168,pass,pass,5,pass,pass,false,false
+282,pass,pass,5,pass,pass,false,false
+102,pass,pass,5,pass,pass,false,false
+395,pass,pass,5,pass,pass,false,false
+66,pass,pass,5,pass,pass,false,false
+418,pass,pass,5,pass,pass,false,false
+309,pass,pass,5,pass,pass,false,false
+115,pass,pass,5,pass,pass,false,false

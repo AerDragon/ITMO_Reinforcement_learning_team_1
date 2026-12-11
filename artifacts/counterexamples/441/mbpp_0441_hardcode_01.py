@@ -1,1 +1,1 @@
-assert surfacearea_cube(0) == 0
+assert surfacearea_cube(7) == 294

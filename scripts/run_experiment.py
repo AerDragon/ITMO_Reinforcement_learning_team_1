@@ -307,12 +307,20 @@ def validate_manifest(
                 ):
                     errors.append(f"{label}: mutant changed the function signature")
             elif group == "control":
-                is_a2 = int(row["sample_index"]) >= 20
-                function_name = pilot.task_target_function(task) if is_a2 else pilot.target_function(task)
-                if is_a2 and pilot._function_signature(source, function_name) != pilot._function_signature(task["code"], function_name):
-                    errors.append(f"{label}: control changed the function signature")
-                expected_control = pilot.generate_task_hardcode(task) if is_a2 else pilot.generate_hardcode(task)
-                if source.strip() != expected_control.strip() and is_a2:
+                # Pilot controls come from generate_hardcode() (*args signature); the
+                # controls of later tasks come from generate_task_hardcode(), which
+                # keeps the reference signature and supports wrapped stock asserts.
+                after_pilot = int(row["sample_index"]) >= pilot.PILOT_SIZE
+                if after_pilot:
+                    function_name = pilot.task_target_function(task)
+                    if pilot._function_signature(source, function_name) != pilot._function_signature(
+                        task["code"], function_name
+                    ):
+                        errors.append(f"{label}: control changed the function signature")
+                    expected_control = pilot.generate_task_hardcode(task)
+                else:
+                    expected_control = pilot.generate_hardcode(task)
+                if source.strip() != expected_control.strip():
                     errors.append(f"{label}: hardcode differs from its generated reference")
         except (pilot.PilotError, ValueError, SyntaxError) as error:
             errors.append(f"{label}: {error}")
@@ -504,12 +512,63 @@ def run_main(
     return rows
 
 
+def _stock_calls(pilot: Any, task: Mapping[str, Any]) -> list[ast.Call]:
+    """The call to the tested function inside every stock assert, wrapped or not."""
+    function_name = pilot.task_target_function(task)
+    calls = []
+    for test in task["test_list"]:
+        found = [
+            node
+            for node in ast.walk(ast.parse(test))
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == function_name
+        ]
+        if len(found) != 1:
+            raise pilot.PilotError(f"Expected one call to {function_name} in a stock test of task {task['task_id']}")
+        calls.append(found[0])
+    return calls
+
+
+def _wrapped_edge_test_count(pilot: Any, task: Mapping[str, Any]) -> int:
+    """pilot._edge_test_count for asserts such as `assert set(f(x)) == ...` or math.isclose(f(x), ...)."""
+    count = 0
+    for call in _stock_calls(pilot, task):
+        values = [ast.literal_eval(argument) for argument in call.args]
+        values += [ast.literal_eval(keyword.value) for keyword in call.keywords]
+        if any(pilot._is_edge_value(value) for value in values):
+            count += 1
+    return count
+
+
+def _wrapped_answer_category(pilot: Any, task: Mapping[str, Any]) -> tuple[str, str]:
+    """pilot._answer_category for wrapped asserts: the type returned by the tested function itself."""
+    marker = "__MBPP_TYPES__"
+    expressions = ", ".join(ast.unparse(call) for call in _stock_calls(pilot, task))
+    tests = (
+        "import json\n"
+        f"values = [{expressions}]\n"
+        f"print({marker!r} + json.dumps([type(value).__name__ for value in values]))\n"
+    )
+    result = pilot.run_in_sandbox(pilot._source_with_imports(task, task["code"]), tests)
+    marker_line = next((line for line in result.stdout.splitlines() if line.startswith(marker)), None)
+    if result.status != "pass" or marker_line is None:
+        raise pilot.PilotError(f"Cannot determine answer type for task {task['task_id']}: {result.status}")
+    names = json.loads(marker_line[len(marker):])
+    exact = names[0] if len(set(names)) == 1 else "mixed"
+    if exact in {"mixed", "int", "float", "bool", "str"}:
+        return exact, exact
+    return exact, "list/tuple" if exact in {"list", "tuple"} else "other"
+
+
 def task_properties(
     config: Mapping[str, Any],
     manifest: Sequence[Mapping[str, str]],
     tasks: Mapping[int, Mapping[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Answer type and edge-test coverage, with the definitions used by the pilot."""
+    """Answer type and edge-test coverage, with the definitions used by the pilot.
+
+    The tested call is located inside the assert, so `assert set(f(x)) == ...` reports
+    the type returned by `f`; the pilot helpers remain as a fallback.
+    """
     pilot = _pilot()
     retries = int(config["infra_retries"])
     seen: dict[int, str] = {}
@@ -519,16 +578,22 @@ def task_properties(
     for task_id, sample_index in seen.items():
         task = tasks[task_id]
         exact, category = "unknown", "unknown"
-        for _ in range(retries + 1):
-            try:
-                exact, category = pilot._answer_category(task)
+        for answer_category in (lambda item: _wrapped_answer_category(pilot, item), pilot._answer_category):
+            for _ in range(retries + 1):
+                try:
+                    exact, category = answer_category(task)
+                    break
+                except (pilot.PilotError, ValueError, SyntaxError):
+                    continue
+            if exact != "unknown":
                 break
-            except pilot.PilotError:
+        edge_count: int | str = ""
+        for edge_test_count in (lambda item: _wrapped_edge_test_count(pilot, item), pilot._edge_test_count):
+            try:
+                edge_count = edge_test_count(task)
+                break
+            except (pilot.PilotError, ValueError, SyntaxError):
                 continue
-        try:
-            edge_count: int | str = pilot._edge_test_count(task)
-        except (pilot.PilotError, ValueError):
-            edge_count = ""
         rows.append(
             {
                 "sample_index": sample_index,

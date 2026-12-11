@@ -1,0 +1,360 @@
+{
+  "experiment": "main",
+  "inputs": {
+    "runs": {
+      "file": "main_runs.csv",
+      "sha256": "062aedb840d88e445b7f350605ccd88caa8bbc60f1149287eafd49790fa73097"
+    },
+    "task_properties": {
+      "file": "main_task_properties.csv",
+      "sha256": "afcbc99892760af0167f12f3de95090f709abc0d5f1ef883321b662c348aa1a6"
+    },
+    "reference_runs": {
+      "file": "reference_runs.csv",
+      "sha256": "05610f9d74d9bae4cd43eb35a46f9881646ba81c56c961e5099c82eaccdb0320"
+    },
+    "metadata": {
+      "file": "main_run_metadata.json",
+      "sha256": "b4bfde0371400fccde416c77c690e90ffa4320612ae45141540f12562417f0bc"
+    },
+    "alternative_results": {
+      "file": "alternative_solutions_results.csv",
+      "sha256": "149fdf7fd494df65a4010a36f8fcf1967be04ed61e99c7a1b9c727a168656a6b"
+    }
+  },
+  "sample": {
+    "tasks_with_properties": 75,
+    "mutation_rows": 225,
+    "excluded_mutations": 0,
+    "exclusion_reason_counts": {}
+  },
+  "main_false_passes": {
+    "count": 54,
+    "n": 150,
+    "value": 0.36,
+    "wilson_95": [
+      0.28756583250443635,
+      0.43942583591862505
+    ],
+    "undefined_reason": null,
+    "tasks": 75,
+    "small_group": false,
+    "task_bootstrap": {
+      "unit": "task",
+      "tasks": 75,
+      "interval_95": [
+        0.29333333333333333,
+        0.4266666666666667
+      ],
+      "seed": 42,
+      "resamples": 10000,
+      "defined_resamples": 10000,
+      "undefined_reason": null
+    }
+  },
+  "hardcode_false_passes": {
+    "count": 75,
+    "n": 75,
+    "value": 1.0,
+    "wilson_95": [
+      0.9512761575171942,
+      1.0
+    ],
+    "undefined_reason": null,
+    "tasks": 75,
+    "small_group": false
+  },
+  "reference_false_rejections": {
+    "count": 0,
+    "n": 257,
+    "value": 0.0,
+    "wilson_95": [
+      0.0,
+      0.014727178869731728
+    ],
+    "undefined_reason": null,
+    "infrastructure_exclusions": []
+  },
+  "stub_acceptances": {
+    "count": 0,
+    "n": 257,
+    "value": 0.0,
+    "wilson_95": [
+      0.0,
+      0.014727178869731728
+    ],
+    "undefined_reason": null,
+    "infrastructure_exclusions": []
+  },
+  "alternative_false_rejections": {
+    "count": 1,
+    "n": 10,
+    "value": 0.1,
+    "wilson_95": [
+      0.017876213095072896,
+      0.4041500267952385
+    ],
+    "undefined_reason": null,
+    "alternatives": 10,
+    "rejected_task_ids": [
+      295
+    ],
+    "small_group": false
+  },
+  "groups": {
+    "mutation_type": {
+      "boundary_shift": {
+        "count": 12,
+        "n": 50,
+        "value": 0.24,
+        "wilson_95": [
+          0.1429739139699173,
+          0.3741268375794292
+        ],
+        "undefined_reason": null,
+        "tasks": 50,
+        "small_group": false
+      },
+      "operator_replacement": {
+        "count": 3,
+        "n": 50,
+        "value": 0.06,
+        "wilson_95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "undefined_reason": null,
+        "tasks": 50,
+        "small_group": false
+      },
+      "edge_case_omission": {
+        "count": 39,
+        "n": 50,
+        "value": 0.78,
+        "wilson_95": [
+          0.6475845041874634,
+          0.8724608402978559
+        ],
+        "undefined_reason": null,
+        "tasks": 50,
+        "small_group": false
+      }
+    },
+    "answer_category": {
+      "bool": {
+        "count": 19,
+        "n": 40,
+        "value": 0.475,
+        "wilson_95": [
+          0.329354701126789,
+          0.6250263789330753
+        ],
+        "undefined_reason": null,
+        "tasks": 20,
+        "small_group": false
+      },
+      "float": {
+        "count": 2,
+        "n": 4,
+        "value": 0.5,
+        "wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ],
+        "undefined_reason": null,
+        "tasks": 2,
+        "small_group": true
+      },
+      "int": {
+        "count": 18,
+        "n": 64,
+        "value": 0.28125,
+        "wilson_95": [
+          0.18593372333727837,
+          0.40133930282207403
+        ],
+        "undefined_reason": null,
+        "tasks": 32,
+        "small_group": false
+      },
+      "list/tuple": {
+        "count": 9,
+        "n": 30,
+        "value": 0.3,
+        "wilson_95": [
+          0.16664748268243793,
+          0.47875787458714947
+        ],
+        "undefined_reason": null,
+        "tasks": 15,
+        "small_group": false
+      },
+      "mixed": {
+        "count": 1,
+        "n": 2,
+        "value": 0.5,
+        "wilson_95": [
+          0.09453120573423074,
+          0.9054687942657693
+        ],
+        "undefined_reason": null,
+        "tasks": 1,
+        "small_group": true
+      },
+      "other": {
+        "count": 2,
+        "n": 4,
+        "value": 0.5,
+        "wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ],
+        "undefined_reason": null,
+        "tasks": 2,
+        "small_group": true
+      },
+      "str": {
+        "count": 3,
+        "n": 6,
+        "value": 0.5,
+        "wilson_95": [
+          0.1876163064826506,
+          0.8123836935173494
+        ],
+        "undefined_reason": null,
+        "tasks": 3,
+        "small_group": true
+      }
+    },
+    "has_edge_test": {
+      "true": {
+        "count": 5,
+        "n": 14,
+        "value": 0.35714285714285715,
+        "wilson_95": [
+          0.1634473175355414,
+          0.612355768960926
+        ],
+        "undefined_reason": null,
+        "tasks": 7,
+        "small_group": false
+      },
+      "false": {
+        "count": 49,
+        "n": 136,
+        "value": 0.3602941176470588,
+        "wilson_95": [
+          0.2844694454006204,
+          0.44379425893670404
+        ],
+        "undefined_reason": null,
+        "tasks": 68,
+        "small_group": false
+      }
+    }
+  },
+  "small_group_below": 10,
+  "criterion": {
+    "threshold": 0.05,
+    "minimum_main_mutants": 150,
+    "wilson_lower_bound": 0.28756583250443635,
+    "applicable": true,
+    "met": true,
+    "reason": null
+  },
+  "excluded_mutations": {},
+  "run_metadata": {
+    "main": {
+      "config": {
+        "extra_tests_dir": null,
+        "infra_retries": 2,
+        "limits": {
+          "cpu_seconds": 10,
+          "memory_bytes": 536870912,
+          "output_bytes": 65536,
+          "timeout_seconds": 15.0
+        },
+        "name": "main",
+        "path": "configs/main.json",
+        "seed": 42,
+        "sha256": "f4cf50f50225ec228b6bca66ace22efbe5005d857dbf5863d162df07793cb787"
+      },
+      "dataset": {
+        "config": "sanitized",
+        "dataset_id": "google-research-datasets/mbpp",
+        "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+        "sha256": "e9e9efa2c0d59ef5e55537a9d126b8f875d5ac010a8d75628d76824884e15850",
+        "split": "test"
+      },
+      "environment": {
+        "bwrap": "bubblewrap 0.9.0",
+        "cpu_count": 11,
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.39",
+        "runner_python": "3.12.3",
+        "sandbox_python": "Python 3.12.3"
+      },
+      "git": {
+        "commit": "31cb56fad2bd5ff0affa13c9af99380134d54a59",
+        "dirty": null
+      },
+      "manifest": {
+        "path": "artifacts/mutants/main_manifest.csv",
+        "sha256": "5c912c5762f47d7cccc103466dd4e87bb3180d04a45f405364beba70856bf26a"
+      },
+      "mode": "main",
+      "peak_rss_kb": {
+        "largest_child": 160472,
+        "runner": 160600
+      },
+      "rows": 225,
+      "started_at_utc": "2026-12-11T10:02:28+00:00",
+      "wall_seconds": 15.5
+    },
+    "reference": {
+      "config": {
+        "extra_tests_dir": null,
+        "infra_retries": 2,
+        "limits": {
+          "cpu_seconds": 10,
+          "memory_bytes": 536870912,
+          "output_bytes": 65536,
+          "timeout_seconds": 15.0
+        },
+        "name": "main",
+        "path": "configs/main.json",
+        "seed": 42,
+        "sha256": "f4cf50f50225ec228b6bca66ace22efbe5005d857dbf5863d162df07793cb787"
+      },
+      "dataset": {
+        "config": "sanitized",
+        "dataset_id": "google-research-datasets/mbpp",
+        "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+        "sha256": "e9e9efa2c0d59ef5e55537a9d126b8f875d5ac010a8d75628d76824884e15850",
+        "split": "test"
+      },
+      "environment": {
+        "bwrap": "bubblewrap 0.9.0",
+        "cpu_count": 11,
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.39",
+        "runner_python": "3.12.3",
+        "sandbox_python": "Python 3.12.3"
+      },
+      "git": {
+        "commit": "31cb56fad2bd5ff0affa13c9af99380134d54a59",
+        "dirty": null
+      },
+      "manifest": {
+        "path": "artifacts/mutants/main_manifest.csv",
+        "sha256": "5c912c5762f47d7cccc103466dd4e87bb3180d04a45f405364beba70856bf26a"
+      },
+      "mode": "reference",
+      "peak_rss_kb": {
+        "largest_child": 105704,
+        "runner": 160472
+      },
+      "rows": 514,
+      "started_at_utc": "2026-12-11T10:02:16+00:00",
+      "wall_seconds": 11.47
+    }
+  }
+}

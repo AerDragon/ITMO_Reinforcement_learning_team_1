@@ -1,1 +1,1 @@
-assert rectangle_area(0, 0) == 0
+assert rectangle_area(3, 5) == 15

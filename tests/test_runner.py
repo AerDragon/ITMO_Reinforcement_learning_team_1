@@ -146,6 +146,24 @@ def test_validation_lists_every_broken_row() -> None:
     assert "expected 20 control, found 21" in message
 
 
+@pytest.mark.parametrize(
+    "config_path,generator",
+    [(PILOT_CONFIG, "generate_hardcode"), (rx.PROJECT_ROOT / "configs" / "main.json", "generate_task_hardcode")],
+)
+def test_validation_rejects_a_control_that_is_not_the_generated_hardcode(
+    monkeypatch: pytest.MonkeyPatch, config_path: Path, generator: str
+) -> None:
+    config = rx.load_config(config_path)
+    rows = rx.load_manifest(config)
+    tasks = rx.load_tasks()
+    rx.validate_manifest(config, rows, tasks)
+
+    original = getattr(pilot, generator)
+    monkeypatch.setattr(pilot, generator, lambda task: original(task) + "# edited\n")
+    with pytest.raises(rx.ExperimentError, match="hardcode differs from its generated reference"):
+        rx.validate_manifest(config, rows, tasks)
+
+
 # ---------------------------------------------------------------------- execution
 
 
@@ -316,6 +334,48 @@ def test_full_pilot_through_the_new_runner_matches_published_results(tmp_path: P
     assert metadata["main"]["rows"] == 60
     assert metadata["main"]["dataset"]["revision"]
     assert metadata["main"]["manifest"]["sha256"]
+
+
+@pytest.mark.sandbox
+def test_task_properties_follow_the_tested_call_inside_wrapped_asserts() -> None:
+    config = rx.load_config(rx.PROJECT_ROOT / "configs" / "main.json")
+    tasks = rx.load_tasks()
+    wrapped = {"111": ("list", "list/tuple"), "163": ("float", "float"), "276": ("float", "float")}
+    manifest = [row for row in rx.load_manifest(config) if row["task_id"] in wrapped]
+    properties = {str(row["task_id"]): row for row in rx.task_properties(config, manifest, tasks)}
+    assert set(properties) == set(wrapped)
+    for task_id, (exact, category) in wrapped.items():
+        assert (properties[task_id]["answer_type"], properties[task_id]["answer_category"]) == (exact, category)
+        assert properties[task_id]["edge_test_count"] != ""
+        assert properties[task_id]["has_edge_test"] in {"true", "false"}
+
+
+def test_additional_test_candidates_vary_one_argument_at_a_time() -> None:
+    from scripts import generate_extra_tests as extra
+
+    assert extra.variants(True) == []
+    assert extra.variants(5) == [0, 1, 4, 6]
+    assert extra.variants("ab") == ["", "a", "a"]
+    assert extra.variants([1, 2, 3]) == [[], [1], [1, 2]]
+    candidates = extra.candidate_calls([([1, 2], 3), ([], 0)])
+    assert candidates[:3] == [(0, ([], 3)), (0, ([1, 2], 0)), (1, ([1], 3))]
+    assert all(arguments not in [([1, 2], 3), ([], 0)] for _, arguments in candidates)
+    assert len({repr(arguments) for _, arguments in candidates}) == len(candidates)
+    assert extra.round_robin([["a1", "a2"], ["b1"], ["c1", "c2", "c3"]]) == ["a1", "b1", "c1", "a2", "c2", "c3"]
+
+
+@pytest.mark.sandbox
+def test_committed_additional_tests_are_reproduced_and_pass_on_the_reference() -> None:
+    from scripts import generate_extra_tests as extra
+
+    tasks = rx.load_tasks()
+    for task_id in (116, 66, 103):
+        asserts, record = extra.generate(tasks[task_id])
+        committed = (extra.OUTPUT_DIR / f"{task_id}.py").read_text(encoding="utf-8")
+        assert "\n".join(asserts) + "\n" == committed
+        assert record["written"] == len(asserts) <= extra.MAX_TESTS
+        reference = pilot._source_with_imports(tasks[task_id], tasks[task_id]["code"])
+        assert pilot.run_in_sandbox(reference, committed).status == "pass"
 
 
 @pytest.mark.sandbox

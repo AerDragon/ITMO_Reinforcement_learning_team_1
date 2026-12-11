@@ -1,1 +1,1 @@
-assert Find_Min('held-out') == 'h'
+assert Find_Min([[1, 2], [3]]) == [3]

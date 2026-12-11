@@ -149,18 +149,6 @@ def prepare() -> tuple[int, int]:
     if set(a2_tasks) != set(MUTATIONS):
         raise ValueError(f"A2 task IDs do not match mutation catalog: {sorted(a2_tasks)}")
 
-    enriched_fields = list(task_rows[0]) + ["prompt", "code", "function_name", "test_imports"]
-    enriched_rows = []
-    for row in task_rows:
-        task = dataset[int(row["task_id"])]
-        enriched_rows.append({
-            **row,
-            "prompt": task["prompt"],
-            "code": task["code"],
-            "function_name": function_name(task["code"]),
-            "test_imports": "\n".join(task["test_imports"] or []),
-        })
-
     with MANIFEST_PATH.open(newline="", encoding="utf-8") as stream:
         manifest_rows = list(csv.DictReader(stream))
     written_rows = []
@@ -199,7 +187,6 @@ def prepare() -> tuple[int, int]:
                 manifest_rows.append(new_row)
             written_rows.append(new_row)
     manifest_rows.sort(key=lambda row: (int(row["sample_index"]), row["group"], row["mutation_id"]))
-    write_csv(TASKS_PATH, enriched_fields, enriched_rows)
     write_csv(MANIFEST_PATH, FIELDS, manifest_rows)
     return len(written_rows), len(manifest_rows)
 
