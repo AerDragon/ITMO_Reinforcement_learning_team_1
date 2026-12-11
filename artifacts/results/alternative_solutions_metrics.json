@@ -1,0 +1,8 @@
+{
+  "alternatives": 10,
+  "independently_validated": 10,
+  "false_rejections": 1,
+  "denominator": 10,
+  "rate": 0.1,
+  "limitations": "Contract checks are manually specified for each task; conclusions apply only to these examples."
+}

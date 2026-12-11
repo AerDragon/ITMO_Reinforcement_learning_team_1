@@ -1,0 +1,74 @@
+{
+  "scope": "A4 assigned tasks only; not the final 75-task main experiment",
+  "rows": 30,
+  "row_status": {
+    "ok": 30
+  },
+  "semantically_disputed_tasks_excluded": [
+    "295"
+  ],
+  "excluded_rows": [
+    "mbpp_0295_hardcode_01",
+    "mbpp_0295_boundary_shift_01",
+    "mbpp_0295_operator_replacement_01"
+  ],
+  "main_false_passes": {
+    "passed": 6,
+    "total": 18,
+    "rate": 0.3333333333333333,
+    "wilson_95": [
+      0.1627877475083369,
+      0.5625053270405489
+    ]
+  },
+  "main_false_passes_by_type": {
+    "boundary_shift": {
+      "passed": 1,
+      "total": 6,
+      "rate": 0.16666666666666666,
+      "wilson_95": [
+        0.030053369748306635,
+        0.5635028221864702
+      ]
+    },
+    "edge_case_omission": {
+      "passed": 5,
+      "total": 7,
+      "rate": 0.7142857142857143,
+      "wilson_95": [
+        0.35893445183261935,
+        0.9177810759959433
+      ]
+    },
+    "operator_replacement": {
+      "passed": 0,
+      "total": 5,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.43448246478317476
+      ]
+    }
+  },
+  "hardcode_false_passes": {
+    "passed": 9,
+    "total": 9,
+    "rate": 1.0,
+    "wilson_95": [
+      0.7008549515804559,
+      1.0
+    ]
+  },
+  "alternative_false_rejections": {
+    "rejected": 1,
+    "total": 10,
+    "rate": 0.1,
+    "wilson_95": [
+      0.017876213095072896,
+      0.4041500267952385
+    ],
+    "independently_validated": 10
+  },
+  "improvement": null,
+  "improvement_reason": "independent pre-registered task selection unavailable in this working session"
+}

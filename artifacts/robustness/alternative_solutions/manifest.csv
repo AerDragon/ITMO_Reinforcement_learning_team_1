@@ -1,0 +1,11 @@
+task_id,function_name,code_path,independent_tests_path,basis
+297,flatten_list,0297.py,0297_independent.py,task statement and independently selected examples; not stock test_list
+295,sum_div,0295.py,0295_independent.py,task statement and independently selected examples; not stock test_list
+168,frequency,0168.py,0168_independent.py,task statement and independently selected examples; not stock test_list
+282,sub_list,0282.py,0282_independent.py,task statement and independently selected examples; not stock test_list
+102,snake_to_camel,0102.py,0102_independent.py,task statement and independently selected examples; not stock test_list
+395,first_non_repeating_character,0395.py,0395_independent.py,task statement and independently selected examples; not stock test_list
+66,pos_count,0066.py,0066_independent.py,task statement and independently selected examples; not stock test_list
+418,Find_Max,0418.py,0418_independent.py,task statement and independently selected examples; not stock test_list
+309,maximum,0309.py,0309_independent.py,task statement and independently selected examples; not stock test_list
+115,empty_dit,0115.py,0115_independent.py,task statement and independently selected examples; not stock test_list
