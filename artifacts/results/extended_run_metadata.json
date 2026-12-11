@@ -1,18 +1,18 @@
 {
   "main": {
     "config": {
-      "extra_tests_dir": null,
+      "extra_tests_dir": "artifacts/extra_tests",
       "infra_retries": 2,
       "limits": {
-        "cpu_seconds": 2,
+        "cpu_seconds": 10,
         "memory_bytes": 536870912,
         "output_bytes": 65536,
-        "timeout_seconds": 3.0
+        "timeout_seconds": 15.0
       },
-      "name": "a2",
-      "path": "configs/a2.json",
+      "name": "extended",
+      "path": "configs/extended.json",
       "seed": 42,
-      "sha256": "ab389004131cc86428a3203988c7c03e8d3aafa30b0a5be70e70f19f5d136202"
+      "sha256": "6dd18d360647c6dc95cf13555d0ad4a51a528b1091470c281e3cdfe0c0e4cc40"
     },
     "dataset": {
       "config": "sanitized",
@@ -23,42 +23,42 @@
     },
     "environment": {
       "bwrap": "bubblewrap 0.9.0",
-      "cpu_count": 8,
-      "platform": "Linux-6.12.72-linuxkit-aarch64-with-glibc2.39",
+      "cpu_count": 11,
+      "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.39",
       "runner_python": "3.12.3",
       "sandbox_python": "Python 3.12.3"
     },
     "git": {
-      "commit": "598900b908de27b2519628d22760fb75162fcab6",
+      "commit": "ff4e07a4b9eaa4663829e74c20612928d5dd2495",
       "dirty": null
     },
     "manifest": {
-      "path": "artifacts/mutants/manifests/A2.csv",
-      "sha256": "1a40852ba96592b3dd8c8499ba92af266498abcdd69094bf3916b0b0a1c8f4d2"
+      "path": "artifacts/mutants/main_manifest.csv",
+      "sha256": "5c912c5762f47d7cccc103466dd4e87bb3180d04a45f405364beba70856bf26a"
     },
     "mode": "main",
     "peak_rss_kb": {
-      "largest_child": 160240,
-      "runner": 160368
+      "largest_child": 160648,
+      "runner": 160776
     },
-    "rows": 60,
-    "started_at_utc": "2026-12-08T18:49:52+00:00",
-    "wall_seconds": 5.52
+    "rows": 225,
+    "started_at_utc": "2026-12-11T10:08:24+00:00",
+    "wall_seconds": 21.75
   },
   "reference": {
     "config": {
-      "extra_tests_dir": null,
+      "extra_tests_dir": "artifacts/extra_tests",
       "infra_retries": 2,
       "limits": {
-        "cpu_seconds": 2,
+        "cpu_seconds": 10,
         "memory_bytes": 536870912,
         "output_bytes": 65536,
-        "timeout_seconds": 3.0
+        "timeout_seconds": 15.0
       },
-      "name": "a2",
-      "path": "configs/a2.json",
+      "name": "extended",
+      "path": "configs/extended.json",
       "seed": 42,
-      "sha256": "ab389004131cc86428a3203988c7c03e8d3aafa30b0a5be70e70f19f5d136202"
+      "sha256": "6dd18d360647c6dc95cf13555d0ad4a51a528b1091470c281e3cdfe0c0e4cc40"
     },
     "dataset": {
       "config": "sanitized",
@@ -69,26 +69,26 @@
     },
     "environment": {
       "bwrap": "bubblewrap 0.9.0",
-      "cpu_count": 8,
-      "platform": "Linux-6.12.72-linuxkit-aarch64-with-glibc2.39",
+      "cpu_count": 11,
+      "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.39",
       "runner_python": "3.12.3",
       "sandbox_python": "Python 3.12.3"
     },
     "git": {
-      "commit": "598900b908de27b2519628d22760fb75162fcab6",
+      "commit": "ff4e07a4b9eaa4663829e74c20612928d5dd2495",
       "dirty": null
     },
     "manifest": {
-      "path": "artifacts/mutants/manifests/A2.csv",
-      "sha256": "1a40852ba96592b3dd8c8499ba92af266498abcdd69094bf3916b0b0a1c8f4d2"
+      "path": "artifacts/mutants/main_manifest.csv",
+      "sha256": "5c912c5762f47d7cccc103466dd4e87bb3180d04a45f405364beba70856bf26a"
     },
     "mode": "reference",
     "peak_rss_kb": {
-      "largest_child": 105444,
-      "runner": 160240
+      "largest_child": 105728,
+      "runner": 160648
     },
     "rows": 514,
-    "started_at_utc": "2026-12-08T18:49:36+00:00",
-    "wall_seconds": 14.9
+    "started_at_utc": "2026-12-11T10:08:12+00:00",
+    "wall_seconds": 11.39
   }
 }

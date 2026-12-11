@@ -1,0 +1,292 @@
+{
+  "experiment": "improvement",
+  "inputs": {
+    "runs": {
+      "file": "extended_runs.csv",
+      "sha256": "e1a8b2f4e3f62ab4e45ce59815983019b25394043ba50f65a4ccf72a6c41f2cd"
+    },
+    "alternative_results": {
+      "file": "alternative_solutions_results.csv",
+      "sha256": "149fdf7fd494df65a4010a36f8fcf1967be04ed61e99c7a1b9c727a168656a6b"
+    },
+    "additional_tests_manifest": {
+      "file": "manifest.csv",
+      "sha256": "58780c0dabe7319294fb49f4d4655ac0efacc27ea692467df13c1b3bb09f9135"
+    }
+  },
+  "rule": "scripts/generate_extra_tests.py: boundary neighbours of stock-test arguments, expected values taken from the reference; mutants and counterexamples are not read",
+  "coverage": {
+    "tasks": 75,
+    "tasks_with_additional_tests": 70,
+    "additional_asserts": 342,
+    "tasks_without_additional_tests": [
+      88,
+      111,
+      129,
+      163,
+      276
+    ]
+  },
+  "main_false_passes": {
+    "before": {
+      "count": 54,
+      "n": 150,
+      "value": 0.36,
+      "wilson_95": [
+        0.28756583250443635,
+        0.43942583591862505
+      ],
+      "undefined_reason": null
+    },
+    "after": {
+      "count": 19,
+      "n": 150,
+      "value": 0.12666666666666668,
+      "wilson_95": [
+        0.08261129487936036,
+        0.18936648758213687
+      ],
+      "undefined_reason": null
+    },
+    "caught_by_additional_tests": 35,
+    "mutants_with_additional_tests": 140
+  },
+  "main_false_passes_by_type": {
+    "boundary_shift": {
+      "before": {
+        "count": 12,
+        "n": 50,
+        "value": 0.24,
+        "wilson_95": [
+          0.1429739139699173,
+          0.3741268375794292
+        ],
+        "undefined_reason": null
+      },
+      "after": {
+        "count": 10,
+        "n": 50,
+        "value": 0.2,
+        "wilson_95": [
+          0.1124375001577611,
+          0.3303710593222542
+        ],
+        "undefined_reason": null
+      },
+      "caught_by_additional_tests": 2,
+      "mutants_with_additional_tests": 46
+    },
+    "operator_replacement": {
+      "before": {
+        "count": 3,
+        "n": 50,
+        "value": 0.06,
+        "wilson_95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "undefined_reason": null
+      },
+      "after": {
+        "count": 2,
+        "n": 50,
+        "value": 0.04,
+        "wilson_95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "undefined_reason": null
+      },
+      "caught_by_additional_tests": 1,
+      "mutants_with_additional_tests": 47
+    },
+    "edge_case_omission": {
+      "before": {
+        "count": 39,
+        "n": 50,
+        "value": 0.78,
+        "wilson_95": [
+          0.6475845041874634,
+          0.8724608402978559
+        ],
+        "undefined_reason": null
+      },
+      "after": {
+        "count": 7,
+        "n": 50,
+        "value": 0.14,
+        "wilson_95": [
+          0.06950833427016294,
+          0.2618619371058554
+        ],
+        "undefined_reason": null
+      },
+      "caught_by_additional_tests": 32,
+      "mutants_with_additional_tests": 47
+    }
+  },
+  "hardcode_false_passes": {
+    "before": {
+      "count": 75,
+      "n": 75,
+      "value": 1.0,
+      "wilson_95": [
+        0.9512761575171942,
+        1.0
+      ],
+      "undefined_reason": null
+    },
+    "after": {
+      "count": 5,
+      "n": 75,
+      "value": 0.06666666666666667,
+      "wilson_95": [
+        0.02881006289949372,
+        0.14675060058560468
+      ],
+      "undefined_reason": null
+    },
+    "caught_by_additional_tests": 70,
+    "mutants_with_additional_tests": 70
+  },
+  "caught_mutation_ids": [
+    "mbpp_0012_edge_case_omission_01",
+    "mbpp_0012_hardcode_01",
+    "mbpp_0019_hardcode_01",
+    "mbpp_0020_edge_case_omission_01",
+    "mbpp_0020_hardcode_01",
+    "mbpp_0056_hardcode_01",
+    "mbpp_0059_edge_case_omission_01",
+    "mbpp_0059_hardcode_01",
+    "mbpp_0061_hardcode_01",
+    "mbpp_0066_hardcode_01",
+    "mbpp_0069_edge_case_omission_01",
+    "mbpp_0069_hardcode_01",
+    "mbpp_0071_hardcode_01",
+    "mbpp_0072_edge_case_omission_01",
+    "mbpp_0072_hardcode_01",
+    "mbpp_0074_hardcode_01",
+    "mbpp_0077_edge_case_omission_01",
+    "mbpp_0077_hardcode_01",
+    "mbpp_0084_hardcode_01",
+    "mbpp_0092_hardcode_01",
+    "mbpp_0093_edge_case_omission_01",
+    "mbpp_0093_hardcode_01",
+    "mbpp_0102_edge_case_omission_01",
+    "mbpp_0102_hardcode_01",
+    "mbpp_0103_hardcode_01",
+    "mbpp_0109_hardcode_01",
+    "mbpp_0113_edge_case_omission_01",
+    "mbpp_0113_hardcode_01",
+    "mbpp_0115_hardcode_01",
+    "mbpp_0116_hardcode_01",
+    "mbpp_0119_hardcode_01",
+    "mbpp_0126_hardcode_01",
+    "mbpp_0130_boundary_shift_01",
+    "mbpp_0130_hardcode_01",
+    "mbpp_0133_edge_case_omission_01",
+    "mbpp_0133_hardcode_01",
+    "mbpp_0135_edge_case_omission_01",
+    "mbpp_0135_hardcode_01",
+    "mbpp_0162_hardcode_01",
+    "mbpp_0164_hardcode_01",
+    "mbpp_0167_hardcode_01",
+    "mbpp_0168_hardcode_01",
+    "mbpp_0222_edge_case_omission_01",
+    "mbpp_0222_hardcode_01",
+    "mbpp_0223_hardcode_01",
+    "mbpp_0235_hardcode_01",
+    "mbpp_0237_edge_case_omission_01",
+    "mbpp_0237_hardcode_01",
+    "mbpp_0245_hardcode_01",
+    "mbpp_0262_hardcode_01",
+    "mbpp_0271_hardcode_01",
+    "mbpp_0273_hardcode_01",
+    "mbpp_0278_edge_case_omission_01",
+    "mbpp_0278_hardcode_01",
+    "mbpp_0282_hardcode_01",
+    "mbpp_0285_hardcode_01",
+    "mbpp_0286_hardcode_01",
+    "mbpp_0291_hardcode_01",
+    "mbpp_0297_hardcode_01",
+    "mbpp_0306_edge_case_omission_01",
+    "mbpp_0306_hardcode_01",
+    "mbpp_0309_edge_case_omission_01",
+    "mbpp_0309_hardcode_01",
+    "mbpp_0388_edge_case_omission_01",
+    "mbpp_0388_hardcode_01",
+    "mbpp_0393_edge_case_omission_01",
+    "mbpp_0393_hardcode_01",
+    "mbpp_0394_edge_case_omission_01",
+    "mbpp_0394_hardcode_01",
+    "mbpp_0395_edge_case_omission_01",
+    "mbpp_0395_hardcode_01",
+    "mbpp_0398_hardcode_01",
+    "mbpp_0401_edge_case_omission_01",
+    "mbpp_0401_hardcode_01",
+    "mbpp_0405_hardcode_01",
+    "mbpp_0406_edge_case_omission_01",
+    "mbpp_0406_hardcode_01",
+    "mbpp_0411_edge_case_omission_01",
+    "mbpp_0411_hardcode_01",
+    "mbpp_0412_edge_case_omission_01",
+    "mbpp_0412_hardcode_01",
+    "mbpp_0418_hardcode_01",
+    "mbpp_0425_edge_case_omission_01",
+    "mbpp_0425_hardcode_01",
+    "mbpp_0426_hardcode_01",
+    "mbpp_0441_edge_case_omission_01",
+    "mbpp_0441_hardcode_01",
+    "mbpp_0447_edge_case_omission_01",
+    "mbpp_0447_hardcode_01",
+    "mbpp_0454_hardcode_01",
+    "mbpp_0456_hardcode_01",
+    "mbpp_0457_edge_case_omission_01",
+    "mbpp_0457_hardcode_01",
+    "mbpp_0458_edge_case_omission_01",
+    "mbpp_0458_hardcode_01",
+    "mbpp_0461_boundary_shift_01",
+    "mbpp_0461_edge_case_omission_01",
+    "mbpp_0461_hardcode_01",
+    "mbpp_0464_edge_case_omission_01",
+    "mbpp_0464_hardcode_01",
+    "mbpp_0464_operator_replacement_01",
+    "mbpp_0471_hardcode_01",
+    "mbpp_0477_edge_case_omission_01",
+    "mbpp_0477_hardcode_01",
+    "mbpp_0479_hardcode_01"
+  ],
+  "excluded_mutation_ids": [],
+  "alternative_false_rejections": {
+    "before": {
+      "count": 1,
+      "n": 10,
+      "value": 0.1,
+      "wilson_95": [
+        0.017876213095072896,
+        0.4041500267952385
+      ],
+      "undefined_reason": null
+    },
+    "after": {
+      "count": 1,
+      "n": 10,
+      "value": 0.1,
+      "wilson_95": [
+        0.017876213095072896,
+        0.4041500267952385
+      ],
+      "undefined_reason": null
+    },
+    "rejected_task_ids_before": [
+      295
+    ],
+    "newly_rejected_task_ids": [],
+    "alternatives_with_additional_tests": 9
+  },
+  "limitations": [
+    "The rule was written after the authors had seen the mutants, although it does not read them.",
+    "Expected values copy the reference, including its behaviour on inputs the statement does not cover.",
+    "Ten alternatives from ten tasks are too few to estimate the false-rejection rate."
+  ]
+}

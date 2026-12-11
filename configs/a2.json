@@ -19,10 +19,10 @@
   "infra_retries": 2,
   "extra_tests_dir": null,
   "outputs": {
-    "main_runs": "artifacts/results/a2_runs.csv",
-    "task_properties": "artifacts/results/a2_task_properties.csv",
-    "reference_runs": "artifacts/results/a2_reference_runs.csv",
-    "metadata": "artifacts/results/a2_run_metadata.json",
-    "summary": "artifacts/results/a2_run_summary.json"
+    "main_runs": "artifacts/runs/a2/runs.csv",
+    "task_properties": "artifacts/runs/a2/task_properties.csv",
+    "reference_runs": "artifacts/runs/a2/reference_runs.csv",
+    "metadata": "artifacts/runs/a2/run_metadata.json",
+    "summary": "artifacts/runs/a2/run_summary.json"
   }
 }
