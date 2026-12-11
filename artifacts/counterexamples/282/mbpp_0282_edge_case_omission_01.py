@@ -1,0 +1,1 @@
+assert sub_list([], []) == []
